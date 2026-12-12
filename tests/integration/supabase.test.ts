@@ -1,0 +1,43 @@
+import { createClient } from "@supabase/supabase-js";
+import { it, expect } from "vitest";
+const env = process.env;
+const local = env.NISA_LOCAL_SUPABASE === "1";
+const options = { auth: { autoRefreshToken: false, persistSession: false } };
+it.skipIf(!local)(
+  "checks grants against real local Supabase JWTs",
+  async () => {
+    const url = env.NEXT_PUBLIC_SUPABASE_URL!;
+    if (!/^http:\/\/(127\.0\.0\.1|localhost):54321$/.test(url))
+      throw Error("Local Supabase only");
+    const db = createClient(
+      url,
+      env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+      options,
+    );
+    const anonymous = await db.from("profiles").select("id");
+    expect(anonymous.error?.code).toBe("42501");
+    for (const role of ["admin", "demo"]) {
+      const { data, error } = await db.auth.signInWithPassword({
+        email: env["SEED_" + role.toUpperCase() + "_EMAIL"]!,
+        password: env["SEED_" + role.toUpperCase() + "_PASSWORD"]!,
+      });
+      expect(error).toBeNull();
+      const profiles = await db.from("profiles").select("id,role");
+      expect(profiles.data).toEqual([{ id: data.user!.id, role }]);
+      const mutation = await db
+        .from("profiles")
+        .update({ role: "admin" })
+        .eq("id", data.user!.id);
+      expect(mutation.error?.code).toBe("42501");
+      const sessions = await db.from("upload_sessions").select("id");
+      expect(sessions.error?.code).toBe("42501");
+      const privileged = await db.rpc("abort_upload", {
+        actor: data.user!.id,
+        sid: crypto.randomUUID(),
+        confirmed: true,
+      });
+      expect(privileged.error?.code).toBe("42501");
+      await db.auth.signOut({ scope: "local" });
+    }
+  },
+);

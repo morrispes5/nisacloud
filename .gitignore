@@ -1,0 +1,20 @@
+node_modules/
+.next/
+.env*
+!.env.example
+playwright-report/
+test-results/
+coverage/
+.vercel/
+*.log
+next-env.d.ts
+*.tsbuildinfo
+supabase/.temp/
+supabase/.branches/
+
+# Local planning kit, coursework and submission evidence
+/reference/
+/docs/
+/AGENTS.md
+/CLAUDE.md
+/public/brand/brand-reference.jpg

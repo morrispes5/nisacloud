@@ -1,0 +1,61 @@
+name: NisaCloud checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3147
+      NISA_LOCAL_SUPABASE: "1"
+      SEED_ADMIN_EMAIL: admin@example.test
+      SEED_DEMO_EMAIL: demo@example.test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.119.0
+      - name: Start isolated Supabase and configure test accounts
+        run: |
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,inbucket > /dev/null
+          supabase status -o env > "$RUNNER_TEMP/local-supabase.env"
+          source "$RUNNER_TEMP/local-supabase.env"
+          admin_password=$(openssl rand -hex 20)
+          demo_password=$(openssl rand -hex 20)
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          echo "::add-mask::$admin_password"
+          echo "::add-mask::$demo_password"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$ANON_KEY"
+            echo "SUPABASE_SECRET_KEY=$SERVICE_ROLE_KEY"
+            echo "SEED_ADMIN_PASSWORD=$admin_password"
+            echo "SEED_DEMO_PASSWORD=$demo_password"
+          } >> "$GITHUB_ENV"
+      - run: pnpm seed:demo
+      - run: pnpm test:integration
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: login-layout
+          path: test-results/login-*.png
+          if-no-files-found: ignore
+      - run: supabase stop
+        if: always()
