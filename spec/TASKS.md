@@ -1,0 +1,49 @@
+> Read [HANDOFF](../HANDOFF.md) first. R2 is the original design baseline. Evaluate Backblaze B2 first under [ADR-10](DECISIONS.md). Stop if any payment method is required.
+
+# Implementation backlog
+- [x] P0-01 Read source exam and all locked decisions; verify installed toolchain and official docs; record exact versions.
+- [x] P0-02 Record the owner's decision on the dedicated R2 account, payment methods, and lecturer demo.
+- [x] P1-01 Scaffold Next.js, pnpm, TS strict, ESLint/Prettier; scripts, CI, .gitignore.
+- [x] P1-02 SQL migrations, role/RLS tests, transactional quota/session/operations RPC; include staged/final keys and revision.
+- [x] P1-03 Supabase SSR login/logout, role guards, disable signup, seed users; CSRF.
+- [ ] P2-01 Brand assets, semantic tokens, Geist, shadcn, locale/theme, landing/login/app shell.
+- [ ] P2-02 Responsive bucket explorer, dialogs, grid/list, loading/error/empty states.
+- [ ] P3-01 Evaluate Backblaze B2 first under ADR-10. Cancel if any payment method is required. Verify managed bucket creation, listing, deletion, CORS, and recovery before accepting the provider.
+- [ ] P3-02 Folder create/list/empty delete, breadcrumbs, parent integrity.
+- [ ] P3-03 Quota reservation, idempotency and operation journal integration.
+- [ ] P4-01 Uppy 6 signer contract spike against isolated R2; validate multipart bind, CORS, part lengths, copy preconditions and replay isolation.
+- [ ] P4-02 Implement upload reserve/sign/bind/finalize/abort; immutable final promotion, staging cleanup, verify formats/size.
+- [ ] P4-03 Duplicate dialog, progress, retry/resume/cancel, invalidation; real fixtures and seed script.
+- [ ] P5-01 Search and file listing pagination, preview/download/share expiry.
+- [ ] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair.
+- [ ] P5-03 Audit, stats/charts, TanStack Query, Zustand, Redis cache and rate limits.
+- [ ] P6-01 Unit/integration/E2E tests T01–T22, security and responsive QA; record evidence.
+- [ ] P6-02 Owner approves production provisioning/deployment; Vercel main auto deploy, final CORS.
+- [ ] P6-03 Live smoke from other device, provider console proof, verify free usage.
+- [ ] P7-01 Capture actual screenshots for five UAS points, complete Indonesian report and source ZIP.
+- [ ] P7-02 Verify no secrets, link and demo credentials delivered privately; Mentari submission by owner.
+
+For each completed item, append the date, commit, commands, outcomes, evidence path, and blockers.
+
+## Phase 0 evidence
+
+- **P0-01, 2026-12-11.** Reviewed all four exam pages, the PRD, locked decisions, and the UI/UX playbook. Verified local Node.js, pnpm, and Git versions, reviewed official provider references, and checked the imported files against their sources. Initial local review. [Commands, results, source links, and integration checks](PHASE_0_REVIEW.md).
+- **P0-02, 2026-12-11.** Owner chose R2 conditional on activation without a payment method and confirmed a live demonstration with separate Admin and read-only Demo accounts. Cloudflare's published checkout terms block R2 activation under that condition. Reviewed public provider documentation and recorded two alternatives pending provider selection and live verification. Initial local review. [Owner decision](PHASE_0_REVIEW.md#billing-and-owner-decisions) · [Storage alternatives](PHASE_0_REVIEW.md#storage-alternatives).
+
+## Phase 1 evidence · 2026-12-13
+
+Local Windows verification used Node.js 24.11.0 and pnpm 11.25.0. The initial Windows run used fixtures. The Linux CI run below closed the Phase 1 gate.
+
+| Task | Implementation and checks | Evidence |
+| --- | --- | --- |
+| P1-01 | Next.js 16.5.1 App Router, React 19.3.1, TypeScript 5.9.3, Tailwind 4.3.5 and the shadcn Base UI button pattern. Frozen installation, ESLint, Prettier, route generation, strict type checking and the production webpack build passed. The GitHub Actions workflow is prepared for an isolated Linux runner. | [Manifest](../package.json) · [CI](../.github/workflows/ci.yml) |
+| P1-02 | Eight RLS-enabled tables, server-only transaction functions and generated database types. Five PGlite tests passed, covering signed test claims, grants, cross-bucket isolation, folder depth, case-insensitive uniqueness, double reservations, abort after signature expiry, overwrite, cleanup and idempotent deletion. The real Supabase JWT suite was skipped. PGlite serializes queries, so independent concurrent PostgreSQL sessions still need T10 evidence. | [Migrations](../supabase/migrations/) · [Database tests](../tests/integration/workspace.test.ts) · [Supabase JWT verification](../tests/integration/supabase.test.ts) |
+| P1-03 | Supabase SSR 0.12.7 and JS 2.120.0, local signup disabled, loopback-only account seeding, active profile checks, login throttling, CSRF, auth audit and HTTP-only cookies. Three unit tests and four Chromium tests passed. The browser tests cover T01, T20 and T21 in part using the real SSR client with local fixture responses. They cover invalid credentials, both roles, logout, denied anonymous access, cross-origin rejection, language switching, persisted dark mode, keyboard focus, and widths 320, 390, 768 and 1280. | [Browser tests](../tests/e2e/login.spec.ts) · [Request tests](../tests/unit/request.test.ts) · [Local settings](../supabase/config.toml) |
+
+Commands run locally included `pnpm install --frozen-lockfile`, `pnpm db:types`, `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm test:integration`, `pnpm build`, and `pnpm test:e2e`. The Chromium run captures `test-results/login-id.png` and `test-results/login-en-mobile.png`. The screenshots show the local login UI. They are excluded from version control.
+
+**P1-01 to P1-03 closed, 2026-12-13.** [GitHub Actions run 49018044325](https://github.com/morrispes5/nisacloud/actions/runs/49018044325) at d40c70e passed frozen install, lint, format check, typecheck, 3 unit tests, both migrations, account seeding, 6 integration tests, build and 4 Chromium tests using isolated Supabase. Initial f20ef1a needed an explicit SWC build policy (7f5b2a9). The email provider needed enabling separately from global signup. Tested both successful login and signup rejection. Windows still lacks Docker/WSL. No production provisioning.
+
+## Phase 2 anchor review - 2026-12-13
+
+P2-01 and P2-02 checkpointed in 673987b. [Review plan and results](PHASE_2_REVIEW.md).  Owner review pending before the remaining design pass.

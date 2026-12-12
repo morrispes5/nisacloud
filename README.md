@@ -1,5 +1,7 @@
 # NisaCloud
 
+**[Resume here · MVP handoff](HANDOFF.md)** · [Full PRD](spec/PRD.md) · [Milestones](spec/TASKS.md) · [All specifications](spec/INDEX.md) · [Secrets](SECRETS.md)
+
 <img src="public/brand/logo.png" alt="NisaCloud" width="72" height="72">
 
 **Your academic space, organized.**
@@ -13,11 +15,11 @@ NisaCloud is a bilingual workspace for managing academic documents. The current 
 - PostgreSQL migrations for role-based access, upload reservations, quota accounting and audit events
 - Vitest and Playwright checks with a local Supabase workflow on GitHub Actions
 
-The file explorer and cloud storage integration are planned for later phases.
+The explorer reads authorized metadata. Cloud writes and deployment are pending.
 
 ## Local development
 
-Use Node.js 24 and pnpm 11.25.0. Run `pnpm install --frozen-lockfile` and `pnpm dev`. The root opens a localized login. Use `/id/login` or `/en/login` to select a language explicitly.
+Use Node.js 24 and pnpm 11.25.0. Run `pnpm install --frozen-lockfile` and `pnpm dev`. The root opens a localized landing page. Use `/id/login` or `/en/login` to select a language explicitly.
 
 For working accounts, start an isolated Supabase stack with `supabase start` from this directory. Windows requires a Docker-compatible runtime. The CLI applies the migrations in `supabase/migrations`. Copy `.env.example` to `.env.local` and set the app origin to the exact scheme, host, and port in the browser. Use the local API URL, publishable or anon key, and server secret or service role key from `supabase status`. Configure separate synthetic Admin and Demo email addresses and passwords of at least 12 characters. Run `pnpm seed:demo` and restart Next.js. The script only seeds loopback instances and preserves existing seed account passwords. Local Supabase disables public and anonymous signup.
 

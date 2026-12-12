@@ -1,0 +1,31 @@
+# Credentials across environments
+
+The public repo contains names and templates only. No operator credentials were supplied at handoff. The [CI workflow](.github/workflows/ci.yml) uses disposable credentials and needs no production secrets. Keep it that way, including for pull requests.
+
+## Where to configure a value
+
+| Consumer | Configuration |
+|---|---|
+| Trusted GitHub Actions release job | Use [GitHub Actions secrets](https://github.com/morrispes5/nisacloud/settings/secrets/actions) or protected production environment secrets. Prefer environment approval and minimal permissions. Only expose individual values to the trusted step that needs them. No production job exists yet. |
+| Next.js deployed runtime | Configure required server variables separately in the approved hosting environment. Never pass privileged values into client bundles, preview builds from untrusted code, build logs or artifacts. |
+| Local Codex / Claude Code | Use isolated local Supabase values in ignored .env.local or injected process variables. Never commit them. |
+| Cloud Codex / Claude Code | Clone the same revision and run disposable tests. If authorized integration is necessary use a dedicated limited test environment and its own secure injection settings. A clone does not import Actions secrets. |
+
+## Inventory
+
+- Public configuration in [.env.example](.env.example) includes NEXT_PUBLIC_APP_URL (exact origin), NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. These may be Actions variables when needed.
+- Server-only runtime values are SUPABASE_SECRET_KEY, UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. Deployed login fails closed without the configured limiter. Never use a service key as a public key.
+- R2 names in the template are historical placeholders. For B2, agree on the adapter before adding secrets. Proposed names are B2_APPLICATION_KEY_ID and B2_APPLICATION_KEY, with B2_ENDPOINT and B2_REGION as configuration. No code consumes these yet. Separate management permissions from object access where possible. Never reuse personal master keys.
+- SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, SEED_DEMO_EMAIL and SEED_DEMO_PASSWORD belong only to disposable seeding. The existing seed script rejects non-loopback hosts. Production users require a separate approved process. Never publish demo passwords.
+- Limits and allowed origins are configuration. Do not weaken them for a quick demo.
+
+## Adding real values later
+
+An authorized maintainer can use the GitHub settings link above or run the following command from a trusted terminal with GitHub CLI installed and authenticated. Enter the value at the hidden prompt. Repeat only for required names.
+
+```sh
+gh secret set SUPABASE_SECRET_KEY --repo morrispes5/nisacloud
+gh secret list --repo morrispes5/nisacloud
+```
+
+Verify presence by name. Never echo values, request them in chat, place them on a command line, or create a workflow to extract them. Rotate any exposed credential at the provider, update each authorized consumer and revoke the old value. Never share a GitHub token between accounts. See [GitHub secret usage](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) and [CLI reference](https://cli.github.com/manual/gh_secret_set).

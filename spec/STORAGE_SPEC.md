@@ -1,0 +1,32 @@
+> Read [HANDOFF](../HANDOFF.md) first. R2 is the original design baseline. Evaluate Backblaze B2 first under [ADR-10](DECISIONS.md). Stop if any payment method is required.
+
+# Cloudflare R2 storage specification
+Five real R2 Standard buckets: bucket-akademik, bucket-dosen, bucket-materi, bucket-administrasi, bucket-arsip. Dedicated R2 account recommended to isolate administrative credentials. Use AWS SDK v3 endpoint https://<ACCOUNT_ID>.r2.cloudflarestorage.com, region auto. Server-only Admin Read & Write credential required for dynamic bucket lifecycle. No public URLs, ACLs or public custom domains. CORS exact production/local origins (no wildcard); allow GET HEAD PUT POST DELETE, required content-type/checksum headers, expose ETag and Location; integration verify browser behavior. Standard storage only.
+
+Provider interface: createBucket, headBucket, configureCors, listObjects (paginated), deleteEmptyBucket, headObject, deleteObject, signPut, signMultipartOperation, signGet, abortMultipart. Implement R2 only, no R2 fallback or fake production adapter. All calls use DB-resolved managed bucket IDs. Never auto-adopt unknown existing names. Seed explicit adoption only after owner confirms ownership and privacy.
+
+## Upload lifecycle
+1. Client submits metadata (bucketId, folderId, name, size, MIME, conflict action, idempotency key) to reserve endpoint; server validates admin, limits, folder ownership, quota and conflict. 50,000,000 bytes max, >0; 2 concurrent files per client, max 5 active sessions per admin; 1 GiB global quota. Reserve twice the candidate size for staging and final copy. Server returns session ID and generated staging key, not credentials.
+2. Uppy 6 @uppy/aws-s3 with signRequest only; use single PUT below 10 MiB, multipart >=10 MiB, 5 MiB parts (last can be smaller). Verify actual Uppy 6 chunk configuration and behavior. Keep active session ID in Uppy metadata, no durable file bytes in browser. Retry transient failures with backoff; resume failed parts within active session; cross-reload resume out of scope. Session expiry 60 minutes; signed request expiry 5 minutes. Cancel invokes abort; no binary through Vercel.
+3. Signing route accepts Uppy method/key/uploadId/partNumber/contentType plus session ID. Resolve actor and bucket from DB, check key and session state, bound part numbers to declared size/chunk count, reject unknown verbs and combinations. Initial key generated/reserved before Uppy starts; return canonical key for initial requests. Use server-side AWS SigV4. For multipart create/list/sign/complete/abort see Uppy 6 guide; direct signed initiation may yield uploadId to browser, bind it to session via authenticated follow-up after verifying provider ListParts for exact key/uploadId. Do not allow arbitrary upload IDs. Prefer server-side completion verification of part counts/sizes before issuing final completion signature; require integration proof that SDK presigning works with R2 XML body and CORS. If incompatible, record blocker and revise contract explicitly rather than silently replacing uploader.
+4. Finalize API HEADs candidate, verifies declared size and MIME, reads bounded byte ranges for magic signatures (PDF %PDF-, JPEG SOI; DOCX/XLSX ZIP signature plus document-specific bounded archive inspection where feasible). No full binary proxy. Enforce actual size, validate extension/MIME and reject invalid files; MIME is not malware proof. For OOXML validate bounded ZIP central-directory metadata and required paths, reject encrypted/oversized archive structures; do not extract untrusted contents. Invalid candidates deleted or quarantined as unpublishable pending cleanup.
+5. Promote verified staging object to a distinct immutable final key using server-side CopyObject under the replay safeguards in SECURITY.md; verify final object, then atomically finalize metadata/usage/audit, count staging bytes as cleanup, and invalidate cache. If overwrite, new immutable object then swap; old object cleanup tracked. No in-place overwrite. Return ready file DTO; retries idempotent.
+6. Cancel/expiry: abort multipart or delete candidate; keep reservation/cleanup accounting until no usable signed URL remains and cleanup verified. Reconcile late uploads after signature expiry. Configure R2 incomplete multipart lifecycle cleanup and check supported policy. Never release quota merely on browser failure.
+
+## Signing matrix
+| Method / query | Operation | Guard |
+|---|---|---|
+| PUT no uploadId | PutObject | single-mode session, exact key and signed content type/length where supported |
+| POST no uploadId | CreateMultipartUpload | multipart session, bind initiation and prevent repeated creation |
+| PUT uploadId + partNumber | UploadPart | bound upload ID, expected part range and length where supported |
+| GET uploadId | ListParts | bound session and ID |
+| POST uploadId | CompleteMultipartUpload | verify intended parts/size; idempotent completion recovery |
+| DELETE uploadId | AbortMultipartUpload | session owner, cleanup journal |
+
+Presigned PUT is a bearer capability: check whether signed content length is actually enforced in browser/R2 tests; if not, limit sessions/rate, verify HEAD, clean invalid bytes and disclose residual cost risk. No guarantee of hard provider spend cap.
+
+## Bucket/folder lifecycle
+Create operation records pending DB row, calls CreateBucket and CORS configuration, verifies provider, then ready. On partial failure preserve error and allow owner reconciliation, never silently adopt. Protect five mandatory buckets; admin may create/delete temporary empty managed buckets only; check DB folders/files/active sessions and paginated provider listing; block nonempty with 409. Remove empty folder metadata only after confirmation (or require explicit empty-folder deletion). No recursive destructive cascade. Folder creation DB-only; root/nested empty folders survive reload; logical name is separate from object key.
+
+## Preview/download/share
+GET signed URL 5 minutes for preview/download, admin share 10 minutes; server resolves ready file ID and role; use safe content disposition and MIME; verify R2 supports response headers used in signature, fallback to native download if not. PDF preview in sandboxed frame/native viewer or download fallback; JPG img. DOCX/XLSX attachment only. Signed URL bearer can be forwarded, expiry not revocation; no raw link logging/caching. No permanent public links.
