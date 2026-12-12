@@ -9,8 +9,8 @@
 - [x] P2-01 Brand assets, semantic tokens, Geist, shadcn, locale/theme, landing/login/app shell.
 - [x] P2-02 Responsive bucket explorer, dialogs, grid/list, loading/error/empty states.
 - [ ] P3-01 Evaluate Backblaze B2 first under ADR-10. Cancel if any payment method is required. Verify managed bucket creation, listing, deletion, CORS, and recovery before accepting the provider.
-- [ ] P3-02 Folder create/list/empty delete, breadcrumbs, parent integrity.
-- [ ] P3-03 Quota reservation, idempotency and operation journal integration.
+- [x] P3-02 Folder create/list/empty delete, breadcrumbs, parent integrity.
+- [x] P3-03 Quota reservation, idempotency and operation journal integration.
 - [ ] P4-01 Uppy 6 signer contract spike against isolated R2; validate multipart bind, CORS, part lengths, copy preconditions and replay isolation.
 - [ ] P4-02 Implement upload reserve/sign/bind/finalize/abort; immutable final promotion, staging cleanup, verify formats/size.
 - [ ] P4-03 Duplicate dialog, progress, retry/resume/cancel, invalidation; real fixtures and seed script.
@@ -52,4 +52,14 @@ P2-01 and P2-02 checkpointed in 673987b. [Review plan and results](PHASE_2_REVIE
 
 Owner approved public, tested code checkpoints and local tests only. No Backblaze account. No cloud mutations, remote keys or billing. Keep both B2 flags off. P3-01 pending isolated provider proof. Local candidate uses the [B2 v4 authorization](https://www.backblaze.com/apidocs/b2-authorize-account), [private creation](https://www.backblaze.com/apidocs/b2-create-bucket), [listing](https://www.backblaze.com/apidocs/b2-list-buckets) and [delete](https://www.backblaze.com/apidocs/b2-delete-bucket) APIs. Names are globally unique. Verify exact names, CORS preflight, immutable copy and version cleanup under ADR-10 before accepting this candidate. Never adopt an unrelated bucket. A pending operation may be retried with the same key after its 90 second lease, or via admin POST /api/v1/operations/reconcile with limit 1 to 20.
 
-P3-02 and P3-03 implemented for local validation. Migrations 00300 and 00400 provide scoped browsing, operation snapshots, atomic folder writes and fenced bucket completion. Commands passed on Windows with Node 24.11.0 and pnpm 11.25.0: pnpm db:types, pnpm lint, pnpm format:check, pnpm typecheck, pnpm test (8), pnpm test:integration (8 passed, 2 isolated checks skipped), pnpm build, pnpm test:e2e (5). See tests/unit/b2.test.ts and tests/integration/workspace.test.ts. Provider responses in unit tests are synthetic. Verify GitHub Actions for Supabase concurrency and browser CRUD before closing the database tasks.
+P3-02 and P3-03 implemented for local validation. Migrations 00300 and 00400 provide scoped browsing, operation snapshots, atomic folder writes and fenced bucket completion. Commands passed on Windows with Node 24.11.0 and pnpm 11.25.0: pnpm db:types, pnpm lint, pnpm format:check, pnpm typecheck, pnpm test (8), pnpm test:integration (8 passed, 2 isolated checks skipped), pnpm build, pnpm test:e2e (5). See tests/unit/b2.test.ts and tests/integration/workspace.test.ts. Provider responses in unit tests are synthetic. Superseded by the completed run below.
+
+### T03 hold and restart instructions
+
+The owner explicitly chose to remain in Phase 3 until B2 is ready on 2026-12-13. No exception to the provider gate. An additional local integration test in tests/integration/workspace.test.ts verified Demo reads of all five synthetic bucket records and 16 folder names plus mandatory deletion protection. This covers database behavior only.
+
+1. Wait for the dedicated account and explicit isolated-test permission. Stop if any payment method is requested. Do not ask for secrets in chat. See [credential boundaries](../SECRETS.md).
+2. With approval, verify account ID, scope and exact-origin CORS on private storage. Reject globally conflicting names. Confirm no unmanaged bucket is adopted. Verify the actual provider listing and DB state before marking T03.
+3. Only with separate deletion approval, use an empty temporary bucket. Prove required and nonempty deletion denials and recovery from a timed-out create. Never clean up unrelated data. Record actual responses without tokens, then assess the Phase 3 gate.
+
+**P3-02 and P3-03 verified, 2026-12-13.** [Actions run 49020630967](https://github.com/morrispes5/nisacloud/actions/runs/49020630967) at 6796dfb passed frozen install, lint, format, typecheck, build, 8 unit tests, 10 integration tests and 5 Chromium tests. Disposable Supabase verified successful folder creation, nested paths after reload, nonempty deletion denial, empty deletion, retry and payload conflicts, and Demo denial. Two concurrent 50,000,000 byte reservations with 100,000,000 bytes available produced one successful double reservation and one quota rejection. Abort returned reserved bytes to zero. No bytes were uploaded. The subsequent five-tree test raised local integration results to 9 passed and 2 skipped (Supabase only). T03 remains open.

@@ -8,14 +8,14 @@
 
 ## Resume here
 
-Phase 3 local checkpoint on main. Owner approved the Phase 2 design and authorized Phase 3 code and local tests only. No B2 account is available. Check `git status --short --branch` and `git log -5 --oneline` first. A fresh clone should use the current main, not a hard reset to this hash. Never discard a local working tree. Only committed and pushed changes follow the next account. A different account needs its own write authorization.
+Phase 3 local checkpoint on main. Owner approved the Phase 2 design and authorized Phase 3 code and local tests only. No B2 account is available. **Owner explicitly declined deferring T03. Stay in Phase 3 until B2 is ready. Do not start Phase 4.** Check `git status --short --branch` and `git log -5 --oneline` first. A fresh clone should use the current main, not a hard reset to this hash. Never discard a local working tree. Only committed and pushed changes follow the next account. A different account needs its own write authorization.
 
 | Phase | Verified state | Next action or proof |
 |---|---|---|
 | 0 | Requirements and brand reviewed. Payment policy recorded. | [Decision 23 and ADR-10](spec/DECISIONS.md) supersede the original R2 preference. |
 | 1 | [d40c70e CI](https://github.com/morrispes5/nisacloud/actions/runs/49018044325) passed 3 unit, 6 integration and 4 browser tests, including real ephemeral Supabase Auth and RLS. | Keep registration disabled. The owner demonstrates Admin writes and Demo read-only access separately. |
 | 2 | [673987b](https://github.com/morrispes5/nisacloud/commit/673987b) landing, login, overview, bucket browser, folder navigation and filtering. Local lint, format, typecheck, build, 3 unit, 5 integration and 5 browser tests passed. One real Supabase test skipped locally. | [Visual review](spec/PHASE_2_REVIEW.md) approved. [Phase 2 CI passed](https://github.com/morrispes5/nisacloud/actions/runs/49019430261). Check [CI on main](https://github.com/morrispes5/nisacloud/actions) for the latest run. |
-| 3 | **First missing storage dependency.** No provider verified, no persistent cloud buckets. | Verify B2 eligibility and constraints below. [Management code](src/server/storage) now includes folder operations, leased bucket operations and a disabled B2 candidate. Check the latest CI and [Phase 3 notes](spec/TASKS.md). |
+| 3 | **First missing storage dependency.** No provider verified, no persistent cloud buckets. | Verify B2 eligibility and constraints below. [Management code](src/server/storage) now includes folder operations, leased bucket operations and a disabled B2 candidate. [T04 and T10 passed](https://github.com/morrispes5/nisacloud/actions/runs/49020630967) at 6796dfb. [T03 restart instructions](spec/TASKS.md#t03-hold-and-restart-instructions). |
 | 4 | SQL reservations exist. Upload and actual object verification pending. | Test Uppy 6 signing against isolated storage, then upload 15 valid synthetic documents. |
 | 5 | Current folder filters only its loaded rows. | Implement scoped server filename search first. Verify reads, single download, temporary bucket removal and audit. |
 | 6 | No production credentials, release or remote smoke test verified. | Verify deployed auth configuration, build, provider CORS and public HTTPS from another device after approval. |

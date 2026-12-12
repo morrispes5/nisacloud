@@ -445,3 +445,52 @@ it("blocks deletion during reservations and restores a bucket when remote versio
     await db.exec("reset role");
   }
 });
+
+it("persists all five required metadata trees and rejects removal of any required bucket", async () => {
+  const matrix: Record<string, string[]> = {
+    "bucket-akademik": [
+      "Data_Mahasiswa",
+      "Data_Nilai",
+      "Kartu_Rencana_Studi",
+      "Transkrip_Nilai",
+    ],
+    "bucket-dosen": ["Data_Dosen", "RPS", "Materi_Pengajaran"],
+    "bucket-materi": ["Cloud_Computing", "Pemrograman_Web", "Basis_Data"],
+    "bucket-administrasi": ["Surat_Masuk", "Surat_Keluar", "Laporan"],
+    "bucket-arsip": ["2025", "2026", "Dokumentasi"],
+  };
+  const ids = new Map<string, string>();
+  try {
+    await db.exec("set role service_role");
+    for (const [name, folders] of Object.entries(matrix)) {
+      const found = await db.query<{ id: string }>(
+        "select id from buckets where name=$1 and state='ready'",
+        [name],
+      );
+      let id = found.rows[0]?.id;
+      if (!id) {
+        const create = await manageEntry("create_bucket", { name });
+        id = (await settle(await claim(create), "test-only-" + name)).target_id;
+      }
+      ids.set(name, id);
+      await expect(
+        manageEntry("delete_bucket", { id, confirmation: name }),
+      ).rejects.toThrow(/PROTECTED_BUCKET/);
+      for (const folder of folders)
+        await manageEntry("create_folder", { id, name: folder });
+    }
+    await db.exec("reset role");
+    await assume(demo);
+    for (const [name, bucketId] of ids) {
+      const result = (await scalar(
+        "select browse_workspace($1,25,'name','[]')",
+        [JSON.stringify({ bucketId })],
+      )) as { entries: Array<{ item: { name: string } }> };
+      expect(result.entries.map((e) => e.item.name).sort()).toEqual(
+        [...matrix[name]].sort(),
+      );
+    }
+  } finally {
+    await db.exec("reset role");
+  }
+});
