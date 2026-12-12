@@ -14,6 +14,12 @@ it.skipIf(!local)(
       env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
       options,
     );
+    const registration = await db.auth.signUp({
+      email: "uninvited@example.test",
+      password: crypto.randomUUID(),
+    });
+    expect(registration.error?.code).toBe("signup_disabled");
+    expect(registration.data.user).toBeNull();
     const anonymous = await db.from("profiles").select("id");
     expect(anonymous.error?.code).toBe("42501");
     for (const role of ["admin", "demo"]) {
