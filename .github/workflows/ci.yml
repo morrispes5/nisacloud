@@ -30,6 +30,7 @@ jobs:
         with:
           version: 2.119.0
       - name: Start isolated Supabase and configure test accounts
+        id: local_db
         run: |
           supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,inbucket > /dev/null
           supabase status -o env > "$RUNNER_TEMP/local-supabase.env"
@@ -58,4 +59,4 @@ jobs:
           path: test-results/login-*.png
           if-no-files-found: ignore
       - run: supabase stop
-        if: always()
+        if: always() && steps.local_db.outcome != 'skipped'
