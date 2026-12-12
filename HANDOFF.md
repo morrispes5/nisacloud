@@ -8,20 +8,20 @@
 
 ## Resume here
 
-Code checkpoint **673987b**. Check `git status --short --branch` and `git log -5 --oneline` first. A fresh clone should use the current main, not a hard reset to this hash. Never discard a local working tree. Only committed and pushed changes follow the next account. A different account needs its own write authorization.
+Phase 3 local checkpoint on main. Owner approved the Phase 2 design and authorized Phase 3 code and local tests only. No B2 account is available. Check `git status --short --branch` and `git log -5 --oneline` first. A fresh clone should use the current main, not a hard reset to this hash. Never discard a local working tree. Only committed and pushed changes follow the next account. A different account needs its own write authorization.
 
 | Phase | Verified state | Next action or proof |
 |---|---|---|
 | 0 | Requirements and brand reviewed. Payment policy recorded. | [Decision 23 and ADR-10](spec/DECISIONS.md) supersede the original R2 preference. |
 | 1 | [d40c70e CI](https://github.com/morrispes5/nisacloud/actions/runs/49018044325) passed 3 unit, 6 integration and 4 browser tests, including real ephemeral Supabase Auth and RLS. | Keep registration disabled. The owner demonstrates Admin writes and Demo read-only access separately. |
-| 2 | [673987b](https://github.com/morrispes5/nisacloud/commit/673987b) landing, login, overview, bucket browser, folder navigation and filtering. Local lint, format, typecheck, build, 3 unit, 5 integration and 5 browser tests passed. One real Supabase test skipped locally. | [Visual review](spec/PHASE_2_REVIEW.md) pending. Verify gate with owner before more polish. Check [CI on main](https://github.com/morrispes5/nisacloud/actions) for the latest run. |
-| 3 | **First missing storage dependency.** No provider verified, no persistent cloud buckets. | Verify B2 eligibility and constraints below. Implement authorized bucket and folder lifecycle, reconciliation and quota integration. |
+| 2 | [673987b](https://github.com/morrispes5/nisacloud/commit/673987b) landing, login, overview, bucket browser, folder navigation and filtering. Local lint, format, typecheck, build, 3 unit, 5 integration and 5 browser tests passed. One real Supabase test skipped locally. | [Visual review](spec/PHASE_2_REVIEW.md) approved. [Phase 2 CI passed](https://github.com/morrispes5/nisacloud/actions/runs/49019430261). Check [CI on main](https://github.com/morrispes5/nisacloud/actions) for the latest run. |
+| 3 | **First missing storage dependency.** No provider verified, no persistent cloud buckets. | Verify B2 eligibility and constraints below. [Management code](src/server/storage) now includes folder operations, leased bucket operations and a disabled B2 candidate. Check the latest CI and [Phase 3 notes](spec/TASKS.md). |
 | 4 | SQL reservations exist. Upload and actual object verification pending. | Test Uppy 6 signing against isolated storage, then upload 15 valid synthetic documents. |
 | 5 | Current folder filters only its loaded rows. | Implement scoped server filename search first. Verify reads, single download, temporary bucket removal and audit. |
 | 6 | No production credentials, release or remote smoke test verified. | Verify deployed auth configuration, build, provider CORS and public HTTPS from another device after approval. |
 | 7 | No final ZIP, report or submission. | Collect authentic evidence throughout. Prepare both deliverables for owner submission. |
 
-**Immediate work order.** Check the Phase 2 exit criteria and record any outstanding approval. Identify the earliest blocker to live deployment now, including account access and the ability to set server variables. Keep provisioning behind approval. Complete one phase at a time. Defer cosmetic refinements, analytics polish, animation, sharing and additional charts behind the graded path. Keep their v1 requirements visible. Never substitute a mock for a live exam result.
+**Immediate work order.** Resume at the Phase 3 provider gate. Do not provision or run live B2 calls without new owner approval. Identify the earliest blocker to live deployment now, including account access and the ability to set server variables. Keep provisioning behind approval. Complete one phase at a time. Defer cosmetic refinements, analytics polish, animation, sharing and additional charts behind the graded path. Keep their v1 requirements visible. Never substitute a mock for a live exam result.
 
 ## Exam checklist
 
@@ -37,7 +37,7 @@ Before 15:00 WIB reserve time for the [formal Indonesian report](spec/REPORT_GUI
 
 ## Code map and constraints
 
-- [Routes](src/app) use locale prefixes /id and /en. [Workspace](src/components/workspace.tsx) renders Admin controls that currently explain unavailability. [Metadata reader](src/server/workspace.ts) uses scoped Supabase access and rejects incomplete totals. Replace bounded reads with paginated REST data. [Playwright data](tests/e2e/visual.ts) is test-only.
+- [Routes](src/app) use locale prefixes /id and /en. [Workspace](src/components/workspace.tsx) supports folder create/delete, bucket create/delete and navigation. Upload remains unavailable. [Metadata reader](src/server/workspace.ts) uses scoped Supabase access and rejects incomplete totals. Replace bounded reads with paginated REST data. [Playwright data](tests/e2e/visual.ts) is test-only.
 - [Auth handlers](src/server/handlers.ts), [server config](src/server/config.ts), [rate limiter](src/server/limiter.ts) and [SQL migrations](supabase/migrations) already exist. Reuse identity, active profile, CSRF, RLS, role checks and audit. Enforce permissions on the server. No signup, Demo writes or client object keys.
 - **B2 is a candidate.** Stop if any card, payment method on file, verification charge or paid plan is required. Verify exact name availability, private bucket permissions, isolated CRUD, exact-origin CORS, exposed ETag, signed parts, safe copy and permanent cleanup of old versions. On failure document the conflict and compare [alternatives](spec/PHASE_0_REVIEW.md#storage-alternatives) with the owner. Do not silently rename buckets, simulate them with prefixes or switch providers.
 - Follow [security](spec/SECURITY.md) and [storage](spec/STORAGE_SPEC.md). Next.js Node handlers sign scoped requests. Bytes go directly to private storage. Enforce 50,000,000 bytes per file, 1 GiB global quota, reserve twice the expected bytes for staging and final copies, count pending cleanup, cap at 20 managed buckets. Verify content, checksum where supported, authorization and final size. Never delete required buckets.

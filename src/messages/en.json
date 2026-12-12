@@ -66,5 +66,22 @@
   "administrasi": "Letters and reports",
   "arsip": "Records by year",
   "lead": "Academic files,",
-  "accent": "organized."
+  "accent": "organized.",
+  "removeFolder": "Delete folder",
+  "removeBucket": "Delete bucket",
+  "deleteNow": "Delete permanently",
+  "confirmName": "Type {name} to delete it. Only empty items can be removed.",
+  "bucketHint": "Start with bucket- and use lowercase letters, numbers and hyphens. Maximum 63 characters.",
+  "folderHint": "Use up to 128 characters without slashes.",
+  "conflict": "This name is taken. Choose another.",
+  "notEmpty": "Files, folders or uploads remain. Empty this item first.",
+  "badName": "Check the name you entered.",
+  "waiting": "Operation pending. Check again after 90 seconds.",
+  "save": "Create",
+  "busy": "Working…",
+  "blocked": "Operation denied. Refresh and check your access.",
+  "tooDeep": "Folder depth is limited to 10 levels.",
+  "tooMany": "The 20 bucket limit has been reached.",
+  "done": "Changes saved.",
+  "missing": "This item is no longer available."
 }

@@ -6,8 +6,8 @@
 - [x] P1-01 Scaffold Next.js, pnpm, TS strict, ESLint/Prettier; scripts, CI, .gitignore.
 - [x] P1-02 SQL migrations, role/RLS tests, transactional quota/session/operations RPC; include staged/final keys and revision.
 - [x] P1-03 Supabase SSR login/logout, role guards, disable signup, seed users; CSRF.
-- [ ] P2-01 Brand assets, semantic tokens, Geist, shadcn, locale/theme, landing/login/app shell.
-- [ ] P2-02 Responsive bucket explorer, dialogs, grid/list, loading/error/empty states.
+- [x] P2-01 Brand assets, semantic tokens, Geist, shadcn, locale/theme, landing/login/app shell.
+- [x] P2-02 Responsive bucket explorer, dialogs, grid/list, loading/error/empty states.
 - [ ] P3-01 Evaluate Backblaze B2 first under ADR-10. Cancel if any payment method is required. Verify managed bucket creation, listing, deletion, CORS, and recovery before accepting the provider.
 - [ ] P3-02 Folder create/list/empty delete, breadcrumbs, parent integrity.
 - [ ] P3-03 Quota reservation, idempotency and operation journal integration.
@@ -46,4 +46,10 @@ Commands run locally included `pnpm install --frozen-lockfile`, `pnpm db:types`,
 
 ## Phase 2 anchor review - 2026-12-13
 
-P2-01 and P2-02 checkpointed in 673987b. [Review plan and results](PHASE_2_REVIEW.md).  Owner review pending before the remaining design pass.
+P2-01 and P2-02 checkpointed in 673987b. [Review plan and results](PHASE_2_REVIEW.md).  Owner approved the visual direction on 2026-12-13. [CI passed](https://github.com/morrispes5/nisacloud/actions/runs/49019430261). Remaining polish deferred behind the exam MVP.
+
+## Phase 3 checkpoint - 2026-12-13
+
+Owner approved public, tested code checkpoints and local tests only. No Backblaze account. No cloud mutations, remote keys or billing. Keep both B2 flags off. P3-01 pending isolated provider proof. Local candidate uses the [B2 v4 authorization](https://www.backblaze.com/apidocs/b2-authorize-account), [private creation](https://www.backblaze.com/apidocs/b2-create-bucket), [listing](https://www.backblaze.com/apidocs/b2-list-buckets) and [delete](https://www.backblaze.com/apidocs/b2-delete-bucket) APIs. Names are globally unique. Verify exact names, CORS preflight, immutable copy and version cleanup under ADR-10 before accepting this candidate. Never adopt an unrelated bucket. A pending operation may be retried with the same key after its 90 second lease, or via admin POST /api/v1/operations/reconcile with limit 1 to 20.
+
+P3-02 and P3-03 implemented for local validation. Migrations 00300 and 00400 provide scoped browsing, operation snapshots, atomic folder writes and fenced bucket completion. Commands passed on Windows with Node 24.11.0 and pnpm 11.25.0: pnpm db:types, pnpm lint, pnpm format:check, pnpm typecheck, pnpm test (8), pnpm test:integration (8 passed, 2 isolated checks skipped), pnpm build, pnpm test:e2e (5). See tests/unit/b2.test.ts and tests/integration/workspace.test.ts. Provider responses in unit tests are synthetic. Verify GitHub Actions for Supabase concurrency and browser CRUD before closing the database tasks.

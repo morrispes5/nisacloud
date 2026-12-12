@@ -15,7 +15,7 @@ The public repo contains names and templates only. No operator credentials were 
 
 - Public configuration in [.env.example](.env.example) includes NEXT_PUBLIC_APP_URL (exact origin), NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. These may be Actions variables when needed.
 - Server-only runtime values are SUPABASE_SECRET_KEY, UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. Deployed login fails closed without the configured limiter. Never use a service key as a public key.
-- R2 names in the template are historical placeholders. For B2, agree on the adapter before adding secrets. Proposed names are B2_APPLICATION_KEY_ID and B2_APPLICATION_KEY, with B2_ENDPOINT and B2_REGION as configuration. No code consumes these yet. Separate management permissions from object access where possible. Never reuse personal master keys.
+- R2 names in the template are historical placeholders. For B2, agree on the adapter before adding secrets. The disabled native management adapter reads B2_ACCOUNT_ID, B2_APPLICATION_KEY_ID and B2_APPLICATION_KEY. Both B2_ENABLE_MANAGEMENT and B2_ENABLE_DELETE default to false. Keep them disabled pending account verification and separate owner approval for isolated operations. No live account has been tested. Separate management permissions from object access where possible. Never reuse personal master keys.
 - SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, SEED_DEMO_EMAIL and SEED_DEMO_PASSWORD belong only to disposable seeding. The existing seed script rejects non-loopback hosts. Production users require a separate approved process. Never publish demo passwords.
 - Limits and allowed origins are configuration. Do not weaken them for a quick demo.
 

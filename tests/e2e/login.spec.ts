@@ -156,6 +156,76 @@ for (const account of accounts)
         ),
     ).toBeVisible();
     if (!live) await explorer(page, account.role);
+    const client = page.request;
+    const headers = {
+      Origin: "http://127.0.0.1:3147",
+      "Idempotency-Key": randomUUID(),
+    };
+    const denied = await client.post("/api/v1/buckets", {
+      headers,
+      data: { name: "bucket-demo-uas" },
+    });
+    expect(denied.status()).toBe(account.role === "demo" ? 403 : 503);
+    if (live && process.env.GITHUB_ACTIONS === "true") {
+      const index = await client.get("/api/v1/buckets");
+      expect(index.status()).toBe(200);
+      const bucket = (await index.json()).data.find(
+        (b: { name: string }) => b.name === "bucket-ci",
+      );
+      const base = "/api/v1/buckets/" + bucket.id;
+      const put = () =>
+        client.post(base + "/folders", {
+          headers,
+          data: { name: "Data_Mahasiswa" },
+        });
+      if (account.role === "demo") {
+        expect((await put()).status()).toBe(403);
+      } else {
+        const created = await put();
+        expect(created.status()).toBe(201);
+        const folder = (await created.json()).data;
+        expect((await (await put()).json()).data.id).toBe(folder.id);
+        const conflict = await client.post(base + "/folders", {
+          headers,
+          data: { name: "Other" },
+        });
+        expect(conflict.status()).toBe(409);
+        await page.goto("/en/buckets/" + bucket.id);
+        await page.getByText("Data_Mahasiswa", { exact: true }).click();
+        await page.reload();
+        await expect(
+          page.getByRole("heading", { name: "Data_Mahasiswa" }),
+        ).toBeVisible();
+        await page.getByRole("button", { name: "New folder" }).click();
+        await page.locator("#entry").fill("Semester_1");
+        await page
+          .getByRole("dialog")
+          .getByRole("button", { name: "Create", exact: true })
+          .click();
+        await expect(
+          page.getByText("Semester_1", { exact: true }),
+        ).toBeVisible();
+        const children = await client.get(
+          base + "/children?folderId=" + folder.id,
+        );
+        expect((await children.json()).meta.breadcrumb[0].name).toBe(
+          "Data_Mahasiswa",
+        );
+        const remove = () =>
+          client.delete("/api/v1/folders/" + folder.id, {
+            headers: { ...headers, "Idempotency-Key": randomUUID() },
+            data: { confirmation: folder.name },
+          });
+        expect((await remove()).status()).toBe(409);
+        await page.getByRole("button", { name: "Details Semester_1" }).click();
+        await page.getByRole("button", { name: "Delete folder" }).click();
+        await page.locator("#entry").fill("Semester_1");
+        await page.getByRole("button", { name: "Delete permanently" }).click();
+        await expect(page.getByText("This folder is empty.")).toBeVisible();
+        expect((await remove()).status()).toBe(204);
+        await page.goto("/en/overview");
+      }
+    }
     const me = await page.request.get("/api/v1/me");
     expect((await me.json()).data.role).toEqual(account.role);
     expect(me.headers()["cache-control"]).toContain("no-store");

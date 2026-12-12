@@ -66,5 +66,22 @@
   "administrasi": "Surat dan laporan",
   "arsip": "Dokumen per tahun",
   "lead": "Berkas akademik,",
-  "accent": "tertata rapi."
+  "accent": "tertata rapi.",
+  "removeFolder": "Hapus folder",
+  "removeBucket": "Hapus bucket",
+  "deleteNow": "Hapus permanen",
+  "confirmName": "Ketik {name} untuk menghapusnya. Hanya item kosong yang dapat dihapus.",
+  "bucketHint": "Gunakan awalan bucket-, huruf kecil, angka, dan tanda hubung. Maksimal 63 karakter.",
+  "folderHint": "Gunakan hingga 128 karakter tanpa garis miring.",
+  "conflict": "Nama sudah digunakan. Pilih nama lain.",
+  "notEmpty": "Masih ada isi atau unggahan aktif. Kosongkan terlebih dahulu.",
+  "badName": "Periksa kembali nama yang dimasukkan.",
+  "waiting": "Operasi masih tertunda. Periksa kembali setelah 90 detik.",
+  "save": "Buat",
+  "busy": "Memproses…",
+  "blocked": "Operasi ini ditolak. Muat ulang dan periksa akses Anda.",
+  "tooDeep": "Batas 10 tingkat folder tercapai.",
+  "tooMany": "Batas 20 bucket tercapai.",
+  "done": "Perubahan tersimpan.",
+  "missing": "Item ini sudah tidak tersedia."
 }

@@ -54,9 +54,34 @@ export async function explorer(page: Page, role: string) {
   await capture(page, "overview-" + role, 1440);
   await page.goto("/id/buckets");
   await capture(page, "buckets-" + role, 1440);
+  if (role === "admin") {
+    await page.getByRole("button", { name: "Buat bucket" }).click();
+    await page.locator("#entry").fill("bucket-demo-uas");
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Buat", exact: true })
+      .click();
+    await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
+      "belum terhubung",
+    );
+    await page.keyboard.press("Escape");
+  }
   await page.goto("/id/buckets/1");
   await expect(page.getByText("KRS.docx", { exact: true })).toBeVisible();
   await capture(page, "explorer-" + role, 1440);
+  if (role === "admin") {
+    await page.getByRole("button", { name: "Folder baru" }).click();
+    await page.locator("#entry").fill("../invalid");
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Buat", exact: true })
+      .click();
+    await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
+      "Periksa kembali",
+    );
+    await capture(page, "folder-dialog", 390);
+    await page.keyboard.press("Escape");
+  }
   await page.getByRole("button", { name: "Kisi", exact: true }).click();
   await capture(page, "grid-" + role, 1280);
   await capture(page, "grid-" + role, 390);

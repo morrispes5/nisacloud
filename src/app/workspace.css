@@ -629,3 +629,19 @@ dialog.drawer {
     font-size: 11px;
   }
 }
+
+.action.destructive {
+  color: var(--danger);
+}
+.info .field input {
+  width: 100%;
+}
+.info .tools {
+  justify-content: flex-end;
+}
+.info form {
+  margin-top: 14px;
+}
+.info button:disabled {
+  opacity: 0.65;
+}

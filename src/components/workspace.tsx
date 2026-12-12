@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import { Preferences } from "./preferences";
 import { Brand, FileMark } from "./brand";
+import { EntryDialog, type Edit } from "./entry-dialog";
+import { useSearchParams } from "next/navigation";
 import { AuthForm } from "./login";
 import type { WorkspaceData } from "@/server/workspace";
 
@@ -55,7 +57,6 @@ export function Workspace({
     dialog = useRef<HTMLDialogElement>(null);
   const [query, search] = useState(""),
     [grid, setGrid] = useState(false),
-    [path, setPath] = useState<Entry[]>([]),
     [sorting, sort] = useState<SortingState>([{ id: "name", desc: false }]);
   const [modal, setModal] = useState<{ title: string; entry?: Entry }>({
     title: "",
@@ -63,6 +64,29 @@ export function Workspace({
   function show(title: string, entry?: Entry) {
     setModal({ title, entry });
     dialog.current?.showModal();
+  }
+  const [edit, setEdit] = useState<Edit | null>(null);
+  const [saved, setSaved] = useState(false);
+  const folderId = useSearchParams().get("folder");
+  const path = useMemo(() => {
+    const chain: Entry[] = [];
+    let node = items?.find((f) => f.id === folderId && f.size === null);
+    while (node && chain.length < 10) {
+      chain.unshift(node);
+      const parent = node.parent;
+      node = items?.find((f) => f.id === parent && f.size === null);
+    }
+    return chain;
+  }, [items, folderId]);
+  function setPath(next: Entry[]) {
+    const folder = next.at(-1);
+    window.history.pushState(
+      null,
+      "",
+      window.location.pathname +
+        (folder ? "?folder=" + encodeURIComponent(folder.id) : ""),
+    );
+    setSaved(false);
   }
   const active = buckets?.find((b) => b.id === id);
   const admin = user.role === "admin",
@@ -178,6 +202,21 @@ export function Workspace({
           <Preferences />
         </div>
         <main className="content">
+          {saved && <p role="status">{t("done")}</p>}
+          {edit && (
+            <EntryDialog
+              edit={edit}
+              finish={(success) => {
+                setEdit(null);
+                setSaved(success);
+                if (success) {
+                  search("");
+                  if (edit.kind === "removeBucket") router.replace("/buckets");
+                  else router.refresh();
+                }
+              }}
+            />
+          )}
           {!admin && <div className="readonly">{t("readOnly")}</div>}
           {active && (
             <div className="trail">
@@ -215,9 +254,29 @@ export function Workspace({
                 admin &&
                 (active ? (
                   <>
+                    {!active.required && !current && (
+                      <button
+                        className="action destructive"
+                        onClick={() =>
+                          setEdit({
+                            kind: "removeBucket",
+                            id: active.id,
+                            name: active.name,
+                          })
+                        }
+                      >
+                        {t("removeBucket")}
+                      </button>
+                    )}
                     <button
                       className="action"
-                      onClick={() => show(t("folder"))}
+                      onClick={() =>
+                        setEdit({
+                          kind: "folder",
+                          id: active.id,
+                          parentId: current?.id,
+                        })
+                      }
                     >
                       <FolderPlus />
                       {t("folder")}
@@ -233,7 +292,7 @@ export function Workspace({
                 ) : (
                   <button
                     className="action solid"
-                    onClick={() => show(t("create"))}
+                    onClick={() => setEdit({ kind: "create" })}
                   >
                     <Plus />
                     {t("create")}
@@ -397,6 +456,21 @@ export function Workspace({
               (modal.entry.size === null ? "" : " · " + bytes(modal.entry.size))
             : t("future")}
         </p>
+        {admin && modal.entry?.size === null && (
+          <button
+            className="action destructive"
+            onClick={() => {
+              dialog.current?.close();
+              setEdit({
+                kind: "removeFolder",
+                id: modal.entry!.id,
+                name: modal.entry!.name,
+              });
+            }}
+          >
+            {t("removeFolder")}
+          </button>
+        )}
         <button className="action" onClick={() => dialog.current?.close()}>
           {t("close")}
         </button>

@@ -245,3 +245,203 @@ it("publishes, overwrites, cleans up and deletes exactly once", async () => {
     await db.exec("reset role");
   }
 });
+
+type Op = {
+  id: string;
+  target_id: string;
+  state: string;
+  reply: { id: string };
+  attempts: number;
+};
+async function manageEntry(
+  kind: string,
+  payload: object,
+  key: string = crypto.randomUUID(),
+  actor: string = admin,
+) {
+  return (await scalar(
+    "select to_jsonb(public.manage_entry($1,$2,$3,$4,gen_random_uuid()))",
+    [actor, kind, JSON.stringify(payload), key],
+  )) as Op;
+}
+async function claim(op: Op) {
+  return (await scalar("select to_jsonb(public.claim_bucket($1,$2))", [
+    admin,
+    op.id,
+  ])) as Op;
+}
+async function settle(op: Op, remote: string, issue = "") {
+  return (await scalar(
+    "select to_jsonb(public.settle_bucket($1,$2,$3,$4,$5,gen_random_uuid()))",
+    [admin, op.id, op.attempts, remote, issue],
+  )) as Op;
+}
+it("protects pending resources, retries, immutable claims and required bucket names", async () => {
+  await db.exec("set role service_role");
+  try {
+    const key = crypto.randomUUID();
+    const payload = { name: "bucket-akademik" };
+    await expect(
+      manageEntry("create_bucket", payload, key, demo),
+    ).rejects.toThrow(/FORBIDDEN/);
+    const op = await manageEntry("create_bucket", payload, key);
+    expect(op.state).toBe("pending");
+    expect((await manageEntry("create_bucket", payload, key)).id).toBe(op.id);
+    await expect(
+      manageEntry("create_bucket", { name: "bucket-wrong" }, key),
+    ).rejects.toThrow(/STATE_CONFLICT/);
+    const lease = await claim(op);
+    await expect(claim(op)).rejects.toThrow(/BUSY/);
+    await expect(settle(op, "remote1")).rejects.toThrow(/STATE_CONFLICT/);
+    const done = await settle(lease, "remote1");
+    expect(done.reply.id).toBe(op.target_id);
+    await expect(
+      manageEntry("delete_bucket", {
+        id: op.target_id,
+        confirmation: payload.name,
+      }),
+    ).rejects.toThrow(/PROTECTED_BUCKET/);
+    const taken = await manageEntry("create_bucket", {
+      name: "bucket-unavailable",
+    });
+    expect((await settle(await claim(taken), "", "NAME_CONFLICT")).state).toBe(
+      "error",
+    );
+    expect(
+      await scalar("select count(*)::int from buckets where id=$1", [
+        taken.target_id,
+      ]),
+    ).toBe(0);
+  } finally {
+    await db.exec("reset role");
+  }
+});
+it("keeps nested folder operations atomic, scoped, audited and replayable", async () => {
+  await db.exec("set role service_role");
+  try {
+    const key = crypto.randomUUID();
+    const root = { name: "Kelas", id: bucket };
+    const op = await manageEntry("create_folder", root, key);
+    expect((await manageEntry("create_folder", root, key)).reply.id).toBe(
+      op.target_id,
+    );
+    await expect(
+      manageEntry("create_folder", { ...root, name: "kelas" }),
+    ).rejects.toThrow(/unique/);
+    const child = await manageEntry("create_folder", {
+      ...root,
+      name: "Materi",
+      parentId: op.target_id,
+    });
+    const other = await scalar(
+      "select id from buckets where name='bucket-akademik'",
+    );
+    await expect(
+      manageEntry("create_folder", {
+        ...root,
+        id: other,
+        parentId: op.target_id,
+      }),
+    ).rejects.toThrow(/NOT_FOUND/);
+    const del = { id: op.target_id, confirmation: "Kelas" };
+    await expect(manageEntry("delete_folder", del)).rejects.toThrow(
+      /FOLDER_NOT_EMPTY/,
+    );
+    await expect(
+      manageEntry("delete_folder", {
+        id: child.target_id,
+        confirmation: "wrong",
+      }),
+    ).rejects.toThrow(/STATE_CONFLICT/);
+    await db.exec("reset role");
+    await assume(demo);
+    const browse = async (scope: object, after: unknown = []) =>
+      (await scalar("select browse_workspace($1,1,'name',$2)", [
+        JSON.stringify(scope),
+        JSON.stringify(after),
+      ])) as {
+        entries: { position: unknown; item: { id: string } }[];
+        breadcrumb: { name: string }[];
+      };
+    const nested = await browse({
+      bucketId: bucket,
+      folderId: child.target_id,
+    });
+    expect(nested.breadcrumb.map((b) => b.name)).toEqual(["Kelas", "Materi"]);
+    expect(nested.entries).toEqual([]);
+    expect(await browse({ bucketId: other, folderId: op.target_id })).toBe(
+      false,
+    );
+    const page = await browse({});
+    expect(page.entries.length).toBe(2);
+    expect(
+      (await browse({}, page.entries[0].position)).entries[0].item.id,
+    ).toBe(page.entries[1].item.id);
+    await expect(manageEntry("create_folder", root)).rejects.toThrow(
+      /permission denied/,
+    );
+    await db.exec("reset role;set role service_role");
+    await manageEntry("delete_folder", {
+      id: child.target_id,
+      confirmation: "Materi",
+    });
+    const deletion = crypto.randomUUID();
+    await manageEntry("delete_folder", del, deletion);
+    expect((await manageEntry("delete_folder", del, deletion)).state).toBe(
+      "done",
+    );
+    expect(
+      await scalar(
+        "select count(*)::int from audit_events where target_id=$1",
+        [op.target_id],
+      ),
+    ).toBe(2);
+  } finally {
+    await db.exec("reset role");
+  }
+});
+it("blocks deletion during reservations and restores a bucket when remote versions remain", async () => {
+  await db.exec("set role service_role");
+  try {
+    const name = "bucket-demo-uas";
+    const op = await manageEntry("create_bucket", { name });
+    const id = op.target_id;
+    await settle(await claim(op), "demo-id");
+    const payload = { id, confirmation: name };
+    const folder = await manageEntry("create_folder", { id, name: "Test" });
+    await expect(manageEntry("delete_bucket", payload)).rejects.toThrow(
+      /BUCKET_NOT_EMPTY/,
+    );
+    const sid = await scalar(
+      "select (reserve_upload($1,$2,$3,'KRS.pdf',1024,'application/pdf',gen_random_uuid())).id",
+      [admin, id, folder.target_id],
+    );
+    await expect(
+      manageEntry("delete_folder", {
+        id: folder.target_id,
+        confirmation: "Test",
+      }),
+    ).rejects.toThrow(/FOLDER_NOT_EMPTY/);
+    await db.query("select abort_upload($1,$2,true)", [admin, sid]);
+    await manageEntry("delete_folder", {
+      id: folder.target_id,
+      confirmation: "Test",
+    });
+    const first = await claim(await manageEntry("delete_bucket", payload));
+    await expect(settle(first, "wrong")).rejects.toThrow(/STATE_CONFLICT/);
+    expect((await settle(first, "demo-id", "BUCKET_NOT_EMPTY")).state).toBe(
+      "error",
+    );
+    const key = crypto.randomUUID();
+    const retry = await claim(await manageEntry("delete_bucket", payload, key));
+    await expect(
+      manageEntry("create_folder", { id, name: "blocked" }),
+    ).rejects.toThrow(/NOT_FOUND/);
+    await settle(retry, "demo-id");
+    expect((await manageEntry("delete_bucket", payload, key)).state).toBe(
+      "done",
+    );
+  } finally {
+    await db.exec("reset role");
+  }
+});

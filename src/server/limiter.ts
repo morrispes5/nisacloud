@@ -23,6 +23,15 @@ export async function allowLogin(request: Request, email: string) {
     [hash(ip), 20],
     [hash(ip + ":" + email.toLowerCase()), 5],
   ] as const;
+  return limitKeys(keys, "login");
+}
+export async function allowWorkspace(actor: string, write: boolean) {
+  return limitKeys([[actor, write ? 20 : 120]], write ? "write" : "read");
+}
+async function limitKeys(
+  keys: ReadonlyArray<readonly [string, number]>,
+  scope: string,
+) {
   const url = process.env.UPSTASH_REDIS_REST_URL,
     token = process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) {
@@ -42,7 +51,9 @@ export async function allowLogin(request: Request, email: string) {
         prefix:
           "nisacloud:" +
           (process.env.VERCEL_ENV ?? "local") +
-          ":v1:login:" +
+          ":v1:" +
+          scope +
+          ":" +
           limit,
         timeout: 3000,
         analytics: false,

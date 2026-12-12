@@ -50,6 +50,7 @@ export type Database = {
           created_by: string;
           created_at: string;
           updated_at: string;
+          external_id: string | null;
         };
         Insert: {
           id?: string;
@@ -61,6 +62,7 @@ export type Database = {
           created_by: string;
           created_at?: string;
           updated_at?: string;
+          external_id?: string | null;
         };
         Update: {
           id?: string;
@@ -72,6 +74,7 @@ export type Database = {
           created_by?: string;
           created_at?: string;
           updated_at?: string;
+          external_id?: string | null;
         };
         Relationships: [];
       };
@@ -167,6 +170,8 @@ export type Database = {
           cleanup_bytes: number;
           created_at: string;
           updated_at: string;
+          payload: Json | null;
+          reply: Json | null;
         };
         Insert: {
           id?: string;
@@ -181,6 +186,8 @@ export type Database = {
           cleanup_bytes?: number;
           created_at?: string;
           updated_at?: string;
+          payload?: Json | null;
+          reply?: Json | null;
         };
         Update: {
           id?: string;
@@ -195,6 +202,8 @@ export type Database = {
           cleanup_bytes?: number;
           created_at?: string;
           updated_at?: string;
+          payload?: Json | null;
+          reply?: Json | null;
         };
         Relationships: [];
       };
@@ -323,6 +332,19 @@ export type Database = {
         Args: { actor: string; file_id: string; idem: string };
         Returns: string;
       };
+      browse_workspace: {
+        Args: {
+          scope_in: Json;
+          page_size: number;
+          sort_by: string;
+          cursor_in: Json;
+        };
+        Returns: Json;
+      };
+      claim_bucket: {
+        Args: { actor: string; operation: string };
+        Returns: Database["public"]["Tables"]["operations"]["Row"];
+      };
       finalize_upload: {
         Args: {
           actor: string;
@@ -341,6 +363,16 @@ export type Database = {
         Args: { actor: string; operation: string; confirmed: boolean };
         Returns: undefined;
       };
+      manage_entry: {
+        Args: {
+          actor: string;
+          action_name: string;
+          payload_in: Json;
+          idem: string;
+          rid: string;
+        };
+        Returns: Database["public"]["Tables"]["operations"]["Row"];
+      };
       reserve_upload: {
         Args: {
           actor: string;
@@ -353,6 +385,17 @@ export type Database = {
           overwrite_id?: string | null;
         };
         Returns: Database["public"]["Tables"]["upload_sessions"]["Row"];
+      };
+      settle_bucket: {
+        Args: {
+          actor: string;
+          operation: string;
+          attempt: number;
+          remote_id: string;
+          issue: string;
+          rid: string;
+        };
+        Returns: Database["public"]["Tables"]["operations"]["Row"];
       };
     };
     Enums: Record<never, never>;

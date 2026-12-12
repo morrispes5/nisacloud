@@ -47,3 +47,84 @@ it.skipIf(!local)(
     }
   },
 );
+
+// Disposable Actions database only. No B2 account or storage calls are involved.
+it.skipIf(!local || env.GITHUB_ACTIONS !== "true")(
+  "serializes competing reservations under a constrained quota",
+  async () => {
+    const url = env.NEXT_PUBLIC_SUPABASE_URL!;
+    if (!/^http:\/\/(127\.0\.0\.1|localhost):54321$/.test(url))
+      throw Error("Local Supabase only");
+    const service = createClient(url, env.SUPABASE_SECRET_KEY!, options);
+    const { data: admin } = await service
+      .from("profiles")
+      .select("id")
+      .eq("role", "admin")
+      .single();
+    expect(admin).toBeTruthy();
+    const bucket = await service
+      .from("buckets")
+      .insert({
+        name: "bucket-ci",
+        provider_name: "bucket-ci",
+        created_by: admin!.id,
+        state: "ready",
+      })
+      .select("id")
+      .single();
+    expect(bucket.error).toBeNull();
+    const quota = await service
+      .from("workspace_quota")
+      .update({ limit_bytes: 100000000 })
+      .eq("id", 1)
+      .eq("used_bytes", 0)
+      .eq("reserved_bytes", 0)
+      .eq("cleanup_bytes", 0)
+      .eq("limit_bytes", 1073741824)
+      .select("id")
+      .single();
+    expect(quota.error).toBeNull();
+    try {
+      const responses = await Promise.all(
+        ["A", "B"].map((n) =>
+          service
+            .rpc("reserve_upload", {
+              actor: admin!.id,
+              bucket: bucket.data!.id,
+              folder: null,
+              filename: n + ".pdf",
+              bytes: 50000000,
+              mime: "application/pdf",
+              idem: crypto.randomUUID(),
+            })
+            .single(),
+        ),
+      );
+      expect(
+        responses.filter((r) => r.error?.message === "QUOTA_EXCEEDED"),
+      ).toHaveLength(1);
+      const success = responses.find((r) => !r.error)?.data as { id: string };
+      expect(success.id).toBeDefined();
+      const reserved = await service
+        .from("workspace_quota")
+        .select("reserved_bytes")
+        .single();
+      expect(reserved.data?.reserved_bytes).toBe(100000000);
+      const abort = await service.rpc("abort_upload", {
+        actor: admin!.id,
+        sid: success.id,
+        confirmed: true,
+      });
+      expect(abort.error).toBeNull();
+    } finally {
+      const reset = await service
+        .from("workspace_quota")
+        .update({ limit_bytes: 1073741824 })
+        .eq("id", 1)
+        .select("reserved_bytes")
+        .single();
+      expect(reset.data?.reserved_bytes).toBe(0);
+    }
+  },
+  15000,
+);
