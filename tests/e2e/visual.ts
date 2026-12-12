@@ -1,0 +1,85 @@
+import { expect, type Page } from "@playwright/test";
+export const buckets = [
+  "akademik",
+  "dosen",
+  "materi",
+  "administrasi",
+  "arsip",
+].map((key, i) => ({
+  id: String(i + 1),
+  name: "bucket-" + key,
+  required: true,
+}));
+const date = "2026-12-11T08:00:00Z";
+export const folders = [
+  "Data_Mahasiswa",
+  "Data_Nilai",
+  "Kartu_Rencana_Studi",
+  "Transkrip_Nilai",
+].map((name, i) => ({
+  id: "f" + i,
+  name,
+  parent_id: null,
+  bucket_id: "1",
+  created_at: date,
+}));
+export const files = [
+  "KRS.docx",
+  "Nilai_Mahasiswa.pdf",
+  "Data_Mahasiswa.xlsx",
+  "Z_Dokumentasi_" +
+    "Kegiatan_Akademik_Semester_Gasal_2026_".repeat(3) +
+    ".jpg",
+].map((name, i) => ({
+  name,
+  id: "a" + i,
+  folder_id: null,
+  bucket_id: "1",
+  size_bytes: 128000 * (i + 1),
+  updated_at: date,
+}));
+export async function capture(page: Page, name: string, width: number) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    width,
+  );
+  await page.screenshot({
+    path: "test-results/" + name + "-" + width + ".png",
+    fullPage: true,
+    animations: "disabled",
+  });
+}
+export async function explorer(page: Page, role: string) {
+  await capture(page, "overview-" + role, 1440);
+  await page.goto("/id/buckets");
+  await capture(page, "buckets-" + role, 1440);
+  await page.goto("/id/buckets/1");
+  await expect(page.getByText("KRS.docx", { exact: true })).toBeVisible();
+  await capture(page, "explorer-" + role, 1440);
+  await page.getByRole("button", { name: "Kisi", exact: true }).click();
+  await capture(page, "grid-" + role, 1280);
+  await capture(page, "grid-" + role, 390);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.getByRole("button", { name: "Daftar", exact: true }).click();
+  await page.getByRole("searchbox").fill("none");
+  await expect(page.getByText("Tidak ada hasil yang cocok.")).toBeVisible();
+  await page.getByRole("searchbox").fill("krs");
+  await page.getByText("KRS.docx", { exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("searchbox").clear();
+  await page.getByRole("button", { name: "Gelap" }).click();
+  for (const width of [768, 390, 320])
+    await capture(page, "mobile-" + role, width);
+  await page.getByRole("button", { name: "Navigasi" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByText("Data_Nilai", { exact: true }).click();
+  await expect(page.getByText("Folder ini kosong.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Folder baru" })).toHaveCount(
+    role === "admin" ? 1 : 0,
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/en/overview");
+}

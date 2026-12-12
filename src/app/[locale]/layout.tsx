@@ -1,10 +1,7 @@
-import Image from "next/image";
 import { GeistSans } from "geist/font/sans";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import { Preferences } from "@/components/preferences";
 import { ThemeProvider } from "next-themes";
 import "../globals.css";
 export const metadata = {
@@ -20,7 +17,6 @@ export default async function Layout({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const t = await getTranslations();
   return (
     <html
       lang={locale}
@@ -35,21 +31,7 @@ export default async function Layout({
             enableSystem
             disableTransitionOnChange
           >
-            <header>
-              <div className="brand">
-                <Image
-                  src="/brand/logo.png"
-                  unoptimized
-                  alt=""
-                  width={32}
-                  height={32}
-                />
-                NisaCloud
-              </div>
-              <Preferences />
-            </header>
-            <main>{children}</main>
-            <footer>{t("tagline")}</footer>
+            {children}
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

@@ -1,3 +1,4 @@
+import { capture, explorer, buckets, folders, files } from "./visual";
 import { test, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { SignJWT } from "jose";
@@ -68,6 +69,15 @@ const fixture = createServer(async (req, res) => {
         displayName: account.role === "admin" ? "Nisa" : "Demo",
       },
     ]);
+  for (const [name, rows] of Object.entries({ buckets, folders, files })) {
+    if (path === "/rest/v1/" + name) {
+      res.setHeader(
+        "Content-Range",
+        "0-" + (rows.length - 1) + "/" + rows.length,
+      );
+      return send(200, rows);
+    }
+  }
   send(404, {});
 });
 test.beforeAll(async () => {
@@ -139,10 +149,13 @@ for (const account of accounts)
     );
     expect(session?.httpOnly).toBe(true);
     await expect(
-      page.getByText(
-        account.role === "admin" ? "Administrator" : "Demo · Read only",
-      ),
+      page
+        .getByRole("complementary")
+        .getByText(
+          account.role === "admin" ? "Administrator" : "Demo · Read only",
+        ),
     ).toBeVisible();
+    if (!live) await explorer(page, account.role);
     const me = await page.request.get("/api/v1/me");
     expect((await me.json()).data.role).toEqual(account.role);
     expect(me.headers()["cache-control"]).toContain("no-store");
@@ -150,3 +163,16 @@ for (const account of accounts)
     await expect(page).toHaveURL(/en\/login/);
     expect((await page.request.get("/api/v1/me")).status()).toBe(401);
   });
+
+test("landing and login layouts", async ({ page }) => {
+  for (const path of ["", "/login"]) {
+    await page.goto("/id" + path);
+    await capture(page, path ? "signin" : "landing", 1440);
+    await page.getByRole("button", { name: "EN", exact: true }).click();
+    await expect(page).toHaveURL(new RegExp("/en" + path + "$"));
+    await page.getByRole("button", { name: "Dark" }).click();
+    await capture(page, path ? "signin-dark" : "landing-dark", 390);
+    await capture(page, path ? "signin-dark" : "landing-dark", 320);
+    await page.getByRole("button", { name: "Light" }).click();
+  }
+});

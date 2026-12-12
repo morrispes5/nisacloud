@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./workspace.css";
 :root {
   color-scheme: light;
   --background: #f7f8fc;
@@ -99,7 +100,7 @@ button:disabled {
   outline: 3px solid var(--primary);
   outline-offset: 3px;
 }
-main {
+.login-page {
   position: relative;
   isolation: isolate;
   display: grid;
@@ -128,20 +129,20 @@ main {
 }
 
 @media (max-width: 800px) {
-  main {
+  .login-page {
     background-image: none;
   }
 }
 
-main:before,
-main:after {
+.login-page:before,
+.login-page:after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
 }
-main:before {
+.login-page:before {
   background:
     radial-gradient(ellipse at 50% 45%, var(--tint), transparent 64%),
     linear-gradient(
@@ -157,7 +158,7 @@ main:before {
       transparent
     );
 }
-main:after {
+.login-page:after {
   background-image: radial-gradient(var(--line) 1.15px, transparent 1.25px);
   background-size: 18px 18px;
   mask-image: radial-gradient(ellipse, #000 20%, transparent 73%);
@@ -267,7 +268,7 @@ footer {
   .panel {
     padding: 30px 22px;
   }
-  main {
+  .login-page {
     padding: 20px 16px;
   }
   input {
