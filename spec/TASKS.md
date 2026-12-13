@@ -166,4 +166,6 @@ Branch `phase6-prep`. Order changed with the owner's architect: deployment (UAS 
 - `scripts/b2-cors.mjs`: dry run by default; verifies each bound bucket against `.env.b2-bindings.json` and shows the current and planned CORS origin by logical name. `--apply` needs `B2_CORS_CONFIRM` equal to the origin and uses `ifRevisionIs`. Needed because the five buckets only allow `http://localhost:3000` and uploads go straight from the browser to B2. Not run.
 - `scripts/seed.mjs` can seed a hosted project only with `SEED_REMOTE_HOST` equal to its hostname.
 - Tests: 6 new unit tests (`deploy-env.test.ts`, `health.test.ts`).
+- CI on b6be3ed: [pull request run 49119448482](https://github.com/morrispes5/nisacloud/actions/runs/49119448482) and [push run 49119445248](https://github.com/morrispes5/nisacloud/actions/runs/49119445248) passed lint, format, typecheck, 43 unit tests, 17 integration tests, build and 5 Chromium tests. Merged to main as 4a644fd (PR #4). [Push run 49119774725](https://github.com/morrispes5/nisacloud/actions/runs/49119774725) on main passed.
 
+Next safe action: the owner approves provisioning and supplies the items in the runbook's "What the owner provides" table. Then follow the runbook order. P5-03 after deployment.
