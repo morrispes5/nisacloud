@@ -17,7 +17,7 @@
 - [x] P4-02 Implement upload reserve/sign/bind/finalize/abort; immutable final promotion, staging cleanup, verify formats/size.
 - [x] P4-03 Duplicate dialog, progress, retry/resume/cancel, invalidation; real fixtures and seed script.
 - [x] P5-01 Search and file listing pagination, preview/download/share expiry. Search merged in PR #1 (066b560), links merged in PR #2 (bcbcdbe), CI green on main for both. Live B2 check of the links (T16 expiry, response headers) still pending owner approval.
-- [ ] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair.
+- [x] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair. Merged in PR #3 (be5fe05), CI green on main. Live file delete and app-driven temporary bucket delete pending owner approval (see TEST_EVIDENCE).
 - [ ] P5-03 Audit, stats/charts, TanStack Query, Zustand, Redis cache and rate limits.
 - [ ] P6-01 Unit/integration/E2E tests T01–T22, security and responsive QA; record evidence.
 - [ ] P6-02 Owner approves production provisioning/deployment; Vercel main auto deploy, final CORS.
@@ -148,5 +148,8 @@ Branch `phase5-delete`. Implements FR-12 file deletion and closes the applicatio
 - Tests. 12 new unit tests in `tests/unit/delete-file.test.ts`. The explorer Playwright check now covers the delete control for both roles and the exact-name gate. Database functions keep their existing PGlite coverage. Evidence is collected in [TEST_EVIDENCE](TEST_EVIDENCE.md).
 - Local results (Node 24, pnpm 11.25.0): lint, format check, typecheck, `pnpm test` 37 passed, `pnpm test:integration` 15 passed and 2 Supabase-only skipped, `pnpm build` passed with `/api/v1/files/[id]`. Playwright did not run locally because the browser download host is blocked in this container.
 - Not verified live: object deletion on the real B2 account and bucket deletion through the app UI. No live storage call, deployment or production write.
+- CI on dd008ef: [pull request run 49118158850](https://github.com/morrispes5/nisacloud/actions/runs/49118158850) and [push run 49118144480](https://github.com/morrispes5/nisacloud/actions/runs/49118144480) passed lint, format, typecheck, 37 unit tests, 17 integration tests including disposable Supabase, build and 5 Chromium tests. PR #3.
+
+Merged to main as be5fe05 (PR #3). [Push run 49118622110](https://github.com/morrispes5/nisacloud/actions/runs/49118622110) on main passed. `B2_ENABLE_DELETE` stays off.
 
 Next safe action: P5-03 (audit view, stats and charts, TanStack Query, Zustand, cache and rate limits). Open live checks are listed in [TEST_EVIDENCE](TEST_EVIDENCE.md#open-live-checks).
