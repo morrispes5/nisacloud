@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../database.types";
 import type { BucketStore } from "./b2";
+import { resolveBucket } from "./names";
 export type Operation = Database["public"]["Tables"]["operations"]["Row"];
 export async function runBucket(
   db: SupabaseClient<Database>,
@@ -20,12 +21,14 @@ export async function runBucket(
       .select("id,name,provider_name,required,external_id,state")
       .eq("id", op.target_id)
       .single();
-    if (!b || b.provider_name !== b.name) return op;
+    if (!b) return op;
+    const physical = resolveBucket(b);
+    if (!physical) return op;
     const outcome =
       op.kind === "create_bucket" && b.state === "pending"
-        ? await store.ensure(b)
+        ? await store.ensure(physical)
         : op.kind === "delete_bucket" && b.state === "deleting"
-          ? await store.removeEmpty(b)
+          ? await store.removeEmpty(physical)
           : null;
     if (!outcome) return op;
     const settled = await db.rpc("settle_bucket", {

@@ -494,3 +494,44 @@ it("persists all five required metadata trees and rejects removal of any require
     await db.exec("reset role");
   }
 });
+
+it("keeps provider suffixes private and logical bucket names stable under RLS", async () => {
+  await db.exec("begin");
+  try {
+    await db.exec(
+      "insert into private.b2_namespace values (1,'7c91aed1');set local role service_role",
+    );
+    const name = "bucket-dosen";
+    const id = await scalar("select id from buckets where name=$1", [name]);
+
+    // Run this test with a fresh unprovisioned name by temporarily renaming the isolated fixture.
+    if (id)
+      await db.query(
+        "update buckets set name='bucket-ci-old',provider_name='bucket-ci-old' where id=$1",
+        [id],
+      );
+    const create = await manageEntry("create_bucket", { name });
+    expect(
+      await scalar("select provider_name from buckets where id=$1", [
+        create.target_id,
+      ]),
+    ).toBe(name + "-nc-7c91aed1");
+    await settle(await claim(create), "ci-physical-dosen");
+    const temp = await manageEntry("create_bucket", { name: "bucket-temp" });
+    expect(
+      await scalar("select provider_name from buckets where id=$1", [
+        temp.target_id,
+      ]),
+    ).toBe("bucket-temp");
+    await db.exec("reset role");
+    await assume(demo);
+    expect(
+      await scalar("select name from buckets where id=$1", [create.target_id]),
+    ).toBe(name);
+    await expect(db.query("select provider_name from buckets")).rejects.toThrow(
+      /permission denied/,
+    );
+  } finally {
+    await db.exec("rollback;reset role");
+  }
+});

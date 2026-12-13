@@ -5,7 +5,7 @@ Source: original private exam, reviewed during Phase 0. Page 2 describes simulat
 
 | Exam task | Weight | NisaCloud implementation | Evidence / tests |
 |---|---:|---|---|
-| 1. Create at least five named buckets | 15% | Five physical R2 buckets exact names, dynamic create | R2 dashboard + app list; T03 |
+| 1. Create at least five named buckets | 15% | Five private B2 buckets with exact logical names and unique physical suffix (ADR-11, grading interpretation pending) | B2 dashboard + app list; T03 |
 | 2. Folder structures appropriate to each bucket | 20% | PostgreSQL folder hierarchy, R2 object paths, empty folder persistence | Screenshots all five bucket folders; T04 |
 | 3. Upload >=3 files per bucket, PDF/DOCX/XLSX/JPG, correct folder, drag/drop or button | 15% | Uppy direct R2 uploads, >=15 valid fixtures | Per-bucket file counts, upload progress, R2 object evidence; T05–T09 |
 | 4. Filename search and test results | 20% | PostgreSQL literal substring search | Query and matching/no-result screenshots; T13 |

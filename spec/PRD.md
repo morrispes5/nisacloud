@@ -1,5 +1,7 @@
 > Read [HANDOFF](../HANDOFF.md) first. R2 is the original design baseline. Evaluate Backblaze B2 first under [ADR-10](DECISIONS.md). Stop if any payment method is required.
 
+> Current naming exception (ADR-11). Use five private B2 buckets with one common physical suffix. Keep exact exam names in the app. The owner approved the exception. Lecturer acceptance remains unconfirmed.
+
 # NisaCloud — Master Product Requirements Document
 ![NisaCloud](../public/brand/logo.png)
 **Your academic space, organized.**

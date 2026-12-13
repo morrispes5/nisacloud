@@ -147,3 +147,20 @@ it("removes only the verified empty ID and handles an already absent bucket", as
     bucketId: "physical",
   });
 });
+
+import { resolveBucket } from "../../src/server/storage/names";
+it("only resolves approved names with the exact private suffix format", () => {
+  const logical = { ...local, name: "bucket-materi", required: true };
+  const mapped = { ...logical, provider_name: "bucket-materi-nc-1234abcd" };
+  expect(resolveBucket(mapped)?.name).toBe(mapped.provider_name);
+  expect(resolveBucket({ ...mapped, required: false })).toBeNull();
+  expect(
+    resolveBucket({ ...mapped, provider_name: "bucket-arsip-nc-1234abcd" }),
+  ).toBeNull();
+  expect(
+    resolveBucket({ ...mapped, provider_name: "bucket-materi-nc-1234abcd/" }),
+  ).toBeNull();
+  expect(resolveBucket({ ...local, provider_name: local.name })?.name).toBe(
+    local.name,
+  );
+});
