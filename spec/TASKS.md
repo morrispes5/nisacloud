@@ -2,7 +2,7 @@
 
 # Implementation backlog
 
-**Current handoff, 2026-12-13.** Phase 3 evidence is recorded in 8936b3c. Phase 4 implemented. Resume P5-01 after checking the latest CI. Publish updated progress to GitHub at every milestone or blocker under [the continuity instructions](../AGENTS.md#github-continuity).
+**Current handoff, 2026-12-13.** NisaCloud is deployed publicly and passed the hosted MVP smoke. Use the [Phase 6 log](#phase-6-log) and [evidence register](TEST_EVIDENCE.md) for the Phase 7 report.
 - [x] P0-01 Read source exam and all locked decisions; verify installed toolchain and official docs; record exact versions.
 - [x] P0-02 Record the owner's decision on the dedicated R2 account, payment methods, and lecturer demo.
 - [x] P1-01 Scaffold Next.js, pnpm, TS strict, ESLint/Prettier; scripts, CI, .gitignore.
@@ -19,9 +19,9 @@
 - [x] P5-01 Search and file listing pagination, preview/download/share expiry. Search merged in PR #1 (066b560), links merged in PR #2 (bcbcdbe), CI green on main for both. Live B2 check of the links (T16 expiry, response headers) still pending owner approval.
 - [x] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair. Merged in PR #3 (be5fe05), CI green on main. Live file delete and app-driven temporary bucket delete pending owner approval (see TEST_EVIDENCE).
 - [x] P5-03 Audit, stats/charts, Redis cache and rate limits. Merged in PR #5 (50f1045), CI green on main. TanStack Query and Zustand deferred, see the P5-03 log.
-- [ ] P6-01 Unit/integration/E2E tests T01–T22, security and responsive QA; record evidence.
-- [ ] P6-02 Owner approved production provisioning and deployment. Hosted migrations, Redis, Production variables and final CORS are complete. First Vercel release and live smoke are pending.
-- [ ] P6-03 Live smoke from other device, provider console proof, verify free usage.
+- [x] P6-01 CI and scoped hosted MVP regression passed. The evidence register separates live checks from automated fault tests.
+- [x] P6-02 Production deploy, Supabase, Upstash Free, and verified CORS for the five private B2 buckets.
+- [x] P6-03 Public health and independent network probe, signed-in Chromium workflow, provider checks, and free-plan verification.
 - [ ] P7-01 Capture actual screenshots for five UAS points, complete Indonesian report and source ZIP.
 - [ ] P7-02 Verify no secrets, link and demo credentials delivered privately; Mentari submission by owner.
 
@@ -200,3 +200,11 @@ Supabase Free in Singapore is live. CLI 2.119.0 matched and applied all eight re
 Upstash Redis Free in Singapore was created and returned PONG. The Vercel Hobby project is linked to the public repository and Node.js 24.x was verified. Fourteen variables are scoped to Production only. Server credentials are sensitive variables. Supabase Site URL and the verified CORS rule on all five private B2 buckets use https://nisacloud.vercel.app. The old localhost CORS origin was removed. An authenticated read-only B2 inventory found three current objects per bucket and zero extra versions or open multipart uploads.
 
 No payment method was requested. Keep the private credentials and bindings outside Git. The next checkpoint requires a ready Production deployment and authenticated public smoke tests. T19 is still open.
+
+### Production verification · 2026-12-13
+
+- [Public NisaCloud](https://nisacloud.vercel.app) deployment `3246533` was Ready. The health endpoint returned production, the matching short SHA, and HTTP 200. The runtime response routed to `sin1`. An independent Vercel-side probe fetched the public landing and health endpoint. The [main CI run](https://github.com/morrispes5/nisacloud/actions/runs/49132478189) passed lint, format, typecheck, build, 52 unit, 18 integration, and 5 browser tests.
+- Live Admin and Demo login, logout, 403 Demo mutation and audit denials, exact and uppercase search, missing and literal-percent searches, stats and audit checks passed. The preview returned inline PDF and unsigned B2 reads returned 401. Admin share issued a ten-minute URL and protected the correct bytes and response headers. All 15 original fixtures downloaded with the expected folder and SHA-256.
+- A real browser uploaded the synthetic proof PDF into the lecturer RPS folder and the final object matched SHA-256 after reload. Production now has 16 ready files, including the 15 original fixtures. Five required buckets and all original metadata were preserved. B2 confirmed the proof object and the absence of the single empty demonstration bucket created and deleted through the app. The required-bucket deletion attempt returned 409. The live file-delete workflow was outside the approved deletion test scope.
+- All 25 Production CORS preflights passed. Five localhost preflights were denied. The public HTML and 10 JavaScript chunks contained none of the five checked secret values. Seven authentic browser captures were saved privately. The owner did not provide any payment method during setup.
+- The same five-minute production preview URL returned HTTP 401 after expiring. After the write-signature safety interval the application cleaned only the upload's staging object. B2 confirmed zero remaining versions or multipart uploads for that staging key. The published proof remains. Hosted quota is 221,752 bytes used, zero reserved, and zero pending cleanup.

@@ -1,6 +1,6 @@
 # NisaCloud · UAS MVP handoff
 
-**Deadline 13 December 2026, 15:00 WIB (Asia/Jakarta, 08:00 UTC).** Owner priority is a working exam demonstration. Check the clock before planning. The repository is public. The app has no verified public deployment yet.
+**Deadline 13 December 2026, 15:00 WIB (Asia/Jakarta, 08:00 UTC).** Owner priority is a working exam demonstration. Check the clock before planning. The repository is public. The [public demo](https://nisacloud.vercel.app) runs on Vercel Hobby in Singapore.
 
 ## Paste into Codex or Claude Code
 
@@ -8,9 +8,9 @@
 
 ## Resume here
 
-**Phase 6 rollout in progress.** Hosted Supabase has eight verified migrations, two demo roles, and the imported 15 synthetic documents. Upstash Free in Singapore answered PONG. Vercel Hobby project nisacloud is linked to main, uses Node.js 24.x, and has the 14 Production environment variables. The five private B2 buckets allow the final HTTPS origin. Continue with the first production deployment and the UAS smoke test from the [Phase 6 log](spec/TASKS.md#phase-6-log).
+**Phase 6 deployment and MVP smoke passed.** The public URL is [NisaCloud](https://nisacloud.vercel.app). Vercel production commit `3246533` passed the hosted smoke and [GitHub checks](https://github.com/morrispes5/nisacloud/actions/runs/49132478189). The authenticated app has five protected buckets and 16 ready files, including the 15 UAS fixtures and one retained synthetic upload proof. See [the test evidence](spec/TEST_EVIDENCE.md#production-evidence-2026-12-13). Phase 7 is the report and source archive.
 
-**Phase 4 implemented. P5-01 is merged: search (PR #1) and signed preview, download and share links (PR #2). P5-02 is merged: file deletion and reconciliation dry run (PR #3). Links stay behind `B2_ENABLE_READ=false` and object deletion behind `B2_ENABLE_DELETE=false` until live checks are approved. P5-03 adds workspace stats with a Redis cache, an admin audit log and the remaining rate limits. Phase 6 is prepared in the repository (runbook, env check, health endpoint, B2 CORS script); the owner has created the Supabase project and deploys from his own machine and Vercel account.** Resume from [the Phase 5 log](spec/TASKS.md#phase-5-log). Keep the original workstation's ignored bindings, PGlite database and fixture journal together. Do not reseed on another machine or assume production metadata exists. The Phase 4 tests left 15 synthetic documents in B2. The hosted import and deployment are pending.
+**Hosted services.** Supabase Free has all eight migrations, the Admin and Demo accounts, and the imported metadata. Upstash Redis Free and Vercel functions run in Singapore. Vercel's 14 runtime variables are scoped to Production. The owner can view the two account credentials on the original workstation in the ignored `.env.hosted`. Local evidence is in `.env.phase6-evidence`.
 
 **Switching accounts.** A clean clone can run the fixture tests. GitHub Actions secrets do not populate local or cloud agent sessions. The binding manifest and SQL import remain private on the original workstation. See [SECRETS.md](SECRETS.md). If bindings are absent, continue offline and arrange a private transfer before any database import. Never recreate the buckets to replace a missing manifest.
 
@@ -21,21 +21,13 @@ Phase 3 live checkpoint. The dedicated Backblaze B2 account has five verified pr
 | 0 | Requirements and brand reviewed. Payment policy recorded. | [Decision 23 and ADR-10](spec/DECISIONS.md) supersede the original R2 preference. |
 | 1 | [d40c70e CI](https://github.com/morrispes5/nisacloud/actions/runs/49018044325) passed 3 unit, 6 integration and 4 browser tests, including real ephemeral Supabase Auth and RLS. | Keep registration disabled. The owner demonstrates Admin writes and Demo read-only access separately. |
 | 2 | [673987b](https://github.com/morrispes5/nisacloud/commit/673987b) landing, login, overview, bucket browser, folder navigation and filtering. Local lint, format, typecheck, build, 3 unit, 5 integration and 5 browser tests passed. One real Supabase test skipped locally. | [Visual review](spec/PHASE_2_REVIEW.md) approved. [Phase 2 CI passed](https://github.com/morrispes5/nisacloud/actions/runs/49019430261). Check [CI on main](https://github.com/morrispes5/nisacloud/actions) for the latest run. |
-| 3 | B2 EU Central. Five private bucket identities verified. Local PGlite has 16 folders. Supabase import and production CORS pending. | [T03 verified](spec/TASKS.md#t03-live-results), including successful removal of the sole approved temporary bucket. [Management code](src/server/storage) now includes folder operations, leased bucket operations and a disabled B2 candidate. [T04 and T10 passed](https://github.com/morrispes5/nisacloud/actions/runs/49020630967) at 6796dfb. [T03 live results](spec/TASKS.md#t03-live-results). |
+| 3 | B2 EU Central. Five private bucket identities verified. Hosted Supabase contains 16 folders. B2 CORS points to the public app. | [T03 verified](spec/TASKS.md#t03-live-results), including successful removal of the sole approved temporary bucket. [Management code](src/server/storage) now includes folder operations, leased bucket operations and a disabled B2 candidate. [T04 and T10 passed](https://github.com/morrispes5/nisacloud/actions/runs/49020630967) at 6796dfb. [T03 live results](spec/TASKS.md#t03-live-results). |
 | 4 | 15 verified documents across five private B2 buckets. Upload UI, REST and recovery are implemented. | [T05–T12 and T22 evidence](spec/TASKS.md#phase-4-upload-log). [CI passed at 196026e](https://github.com/morrispes5/nisacloud/actions/runs/49108401114). Private import validated offline. No residual test objects. |
 | 5 | Server filename search merged (PR #1). Signed preview/download (5 min) and admin share (10 min) links merged (PR #2), behind `B2_ENABLE_READ`. File deletion with typed confirmation and reconciliation dry run merged (PR #3), behind `B2_ENABLE_DELETE`. | [Phase 5 log](spec/TASKS.md#phase-5-log), [test evidence](spec/TEST_EVIDENCE.md). P5-03 stats, audit, cache and rate limits merged (PR #5). Live checks listed below. |
-| 6 | Repository prepared: [runbook and task 5 checklist](spec/DEPLOYMENT.md#phase-6-runbook-b2-under-adr-10-and-adr-11), `scripts/deploy-check.mjs`, `GET /api/v1/health`, `scripts/b2-cors.mjs`. Hosted Supabase, Upstash Free, Vercel Production variables and final B2 CORS verified. | Check the first production deployment and record T19 outcomes. |
+| 6 | [Production](https://nisacloud.vercel.app) is Ready. Real Admin/Demo, search, download, upload, empty bucket lifecycle and protected-bucket denial passed. | [Production verification](spec/TASKS.md#production-verification--2026-12-13) and [report evidence](spec/TEST_EVIDENCE.md#production-evidence-2026-12-13). |
 | 7 | No final ZIP, report or submission. | Collect authentic evidence throughout. Prepare both deliverables for owner submission. |
 
-**Open live checks.** None of these has run. Each needs fresh owner approval and an approved environment. Details and the result table are in [TEST_EVIDENCE](spec/TEST_EVIDENCE.md#open-live-checks).
-
-1. B2 links with `B2_ENABLE_READ=true` on one synthetic PDF, including the same URL after expiry (T16).
-2. Search on the hosted Supabase database after the private import (T13).
-3. File delete with `B2_ENABLE_DELETE=true` on one synthetic file, confirmed in the B2 console (T14).
-4. Create and delete empty `bucket-demo-uas` through the app, plus the 409 for a required and a nonempty bucket (T14).
-5. Deployment and the UAS task 5 checklist from another device (T19), after the runbook steps.
-
-**Immediate work order.** Read the latest T03 evidence. Keep the original .env.b2-bindings.json and .env.b2-pg private. The older folder-only .env.b2-import.sql is obsolete. Use the file-inclusive .env.uat-import.sql only after offline verification and only for a separately approved empty Supabase project with the migrations and one active Admin. Check physical IDs and provider ownership before any import. Do not provision or run live B2 calls without new owner approval. Identify the earliest blocker to live deployment now, including account access and the ability to set server variables. Keep provisioning behind approval. Complete one phase at a time. Defer cosmetic refinements, analytics polish, animation, sharing and additional charts behind the graded path. Keep their v1 requirements visible. Never substitute a mock for a live exam result.
+**Remaining scope.** File deletion and a Redis outage were exercised with automated tests. The approved production deletion was one empty demo bucket. The authentic browser captures are on the original workstation. A report author can supplement the independent network probe with a physical phone photo or screenshot if the instructor asks for one. Keep the known five B2 bindings private and preserve the production import.
 
 ## Exam checklist
 
