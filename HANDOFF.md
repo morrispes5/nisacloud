@@ -8,6 +8,10 @@
 
 ## Resume here
 
+**Next task: P4-01.** Start with an offline Uppy 6 signing contract test. Check [the Phase 3 evidence](spec/TASKS.md#t03-live-results) and [ADR-11](spec/DECISIONS.md) before editing. The five physical buckets already exist. Preserve their bindings. Live uploads and deployment still require approval.
+
+**Switching accounts.** A clean clone can run the fixture tests. GitHub Actions secrets do not populate local or cloud agent sessions. The binding manifest and SQL import remain private on the original workstation. See [SECRETS.md](SECRETS.md). If bindings are absent, continue offline and arrange a private transfer before any database import. Never recreate the buckets to replace a missing manifest.
+
 Phase 3 live checkpoint. The dedicated Backblaze B2 account has five verified private buckets. ADR-11 allows a common suffix on physical names only. The original workstation holds the private database bindings. Do not recreate them. **T03 completed under ADR-11. The owner declined skipping this gate. Phase 4 upload is next.** Check `git status --short --branch` and `git log -5 --oneline` first. A fresh clone should use the current main, not a hard reset to this hash. Never discard a local working tree. Only committed and pushed changes follow the next account. A different account needs its own write authorization.
 
 | Phase | Verified state | Next action or proof |
@@ -63,4 +67,4 @@ pnpm test:e2e
 
 Run `pnpm dev` for a local landing preview. In a restricted container use the existing GitHub Actions job for real disposable Supabase validation. Never use production keys to unblock fixture tests. Record missing OS dependencies as blockers. Check the exact commit tested.
 
-At each handoff update the phase table and spec/TASKS.md with date, tested commit, commands, pass/skip/fail counts, evidence, pending approvals and the next concrete task. Commit and push only with permission. Confirm the remote SHA before switching environments.
+At each milestone or blocker, follow [GitHub continuity](AGENTS.md#github-continuity). Record the date, tested commit, commands, pass/skip/fail counts, evidence, pending approvals and next concrete task. Publish sanitized documentation promptly and verify the remote SHA. Identify any code that has not been pushed.

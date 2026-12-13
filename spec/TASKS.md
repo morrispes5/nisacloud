@@ -1,6 +1,8 @@
 > Read [HANDOFF](../HANDOFF.md) first. R2 is the original design baseline. Evaluate Backblaze B2 first under [ADR-10](DECISIONS.md). Stop if any payment method is required.
 
 # Implementation backlog
+
+**Current handoff, 2026-12-13.** Phase 3 evidence is recorded in 8936b3c. Resume with P4-01 offline. Publish updated progress to GitHub at every milestone or blocker under [the continuity instructions](../AGENTS.md#github-continuity).
 - [x] P0-01 Read source exam and all locked decisions; verify installed toolchain and official docs; record exact versions.
 - [x] P0-02 Record the owner's decision on the dedicated R2 account, payment methods, and lecturer demo.
 - [x] P1-01 Scaffold Next.js, pnpm, TS strict, ESLint/Prettier; scripts, CI, .gitignore.

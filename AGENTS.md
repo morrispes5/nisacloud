@@ -1,5 +1,9 @@
 # Agent instructions — NisaCloud
 
+## GitHub continuity
+
+The owner requests ongoing GitHub documentation. At every meaningful milestone or blocker, update HANDOFF.md and spec/TASKS.md immediately, while the session is active. Include the tested revision, results, outstanding work and first safe next action. Record partial work honestly and flag anything still local. Commit and push the reviewed, sanitized handoff to the project repository and verify the remote commit. Keep unrelated edits out. This authorization covers documentation only. Respect the existing scope for code pushes and live resources. Never include keys, private mappings, screenshots with personal details or raw logs.
+
 Start with [HANDOFF.md](HANDOFF.md) and [spec/INDEX.md](spec/INDEX.md). The shared source of project state is spec/TASKS.md. The original private kit in docs/ may be absent or stale. Prioritize the five weighted exam outcomes. Follow ADR-10 for storage.
 
 Read spec/PRD.md, spec/DECISIONS.md, spec/ARCHITECTURE.md, spec/SECURITY.md, spec/UAS_REQUIREMENTS.md, spec/TASKS.md and relevant subsystem specs before editing. Original exam PDF controls grading; DECISIONS controls approved technical resolutions; PRD controls product scope; subsystem specs refine it. If conflict remains, record it and stop that operation rather than silently changing scope.
