@@ -2,7 +2,7 @@
 
 # Implementation backlog
 
-**Current handoff, 2026-12-13.** Phase 3 evidence is recorded in 8936b3c. Resume with P4-01 offline. Publish updated progress to GitHub at every milestone or blocker under [the continuity instructions](../AGENTS.md#github-continuity).
+**Current handoff, 2026-12-13.** Phase 3 evidence is recorded in 8936b3c. P4-01 in progress, see the upload log. Publish updated progress to GitHub at every milestone or blocker under [the continuity instructions](../AGENTS.md#github-continuity).
 - [x] P0-01 Read source exam and all locked decisions; verify installed toolchain and official docs; record exact versions.
 - [x] P0-02 Record the owner's decision on the dedicated R2 account, payment methods, and lecturer demo.
 - [x] P1-01 Scaffold Next.js, pnpm, TS strict, ESLint/Prettier; scripts, CI, .gitignore.
@@ -79,3 +79,8 @@ Created 16 folder rows through manage_entry locally. No production Supabase writ
 Local validation: pnpm test (9 passed), pnpm test:integration (10 passed, 2 CI-only skipped), pnpm typecheck. Signed URLs, billing changes, public access and deployment were not enabled.
 
 **Phase 3 management gate verified on 2026-12-13 with ADR-11.** At 7eabb56, [GitHub Actions run 49101223005](https://github.com/morrispes5/nisacloud/actions/runs/49101223005) passed 9 unit, 12 integration and 5 Chromium tests, plus lint, format, typecheck and build. Separately, the owner approved exactly one empty temporary bucket lifecycle. Created a fresh private bucket-demo-uas-nc-<random>, repeated ensure with the original owner marker and recovered the same ID, verified no versions or unfinished uploads, matched the physical ID, and removed only that bucket. A subsequent authenticated list confirmed exactly five original private IDs remained. No standing deletion permission. The local binding manifest and DB journal are separate from production Supabase. The Phase 4 signing, upload, copy, replay and version cleanup checks are still pending. No permission for new live writes or deployment is implied.
+
+## Phase 4 upload log
+
+2026-12-13, initial transport checkpoint. Pinned Uppy Core 6.3.2, AWS S3 plugin 6.3.1 and AWS SDK 3.1189.0. A synthetic PDF reached private B2 through a signed PUT. A version-specific copy passed verification. Two more writes with one staging signature changed staging bytes while the final version ID and bytes stayed unchanged. Chromium multipart and fixture publication are in progress. Check the ignored test journals before attempting cleanup. No production database writes.
+Chromium Uppy signRequest at localhost completed a real 50,000,000-byte PDF in ten parts. ListParts verified the binding and part lengths. The copied download matched SHA-256. Use content-length for parts, omit XML completion length from the signature, and bind the MIME on PUT/init. Temporary objects await signature expiry. Local lint, typecheck and 14 unit tests passed.

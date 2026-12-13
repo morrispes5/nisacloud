@@ -8,7 +8,9 @@
 
 ## Resume here
 
-**Next task: P4-01.** Start with an offline Uppy 6 signing contract test. Check [the Phase 3 evidence](spec/TASKS.md#t03-live-results) and [ADR-11](spec/DECISIONS.md) before editing. The five physical buckets already exist. Preserve their bindings. Live uploads and deployment still require approval.
+**Phase 4 in progress.** Resume from [the upload log](spec/TASKS.md#phase-4-upload-log). Keep the original workstation's ignored bindings, PGlite database and fixture journal together. Do not reseed on another machine or assume production metadata exists. The owner approved 15 synthetic files and temporary upload tests up to 50 MB with cleanup of test artifacts only. Stop for any payment request. No deployment.
+
+
 
 **Switching accounts.** A clean clone can run the fixture tests. GitHub Actions secrets do not populate local or cloud agent sessions. The binding manifest and SQL import remain private on the original workstation. See [SECRETS.md](SECRETS.md). If bindings are absent, continue offline and arrange a private transfer before any database import. Never recreate the buckets to replace a missing manifest.
 

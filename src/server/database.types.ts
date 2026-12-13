@@ -397,6 +397,16 @@ export type Database = {
         };
         Returns: Database["public"]["Tables"]["operations"]["Row"];
       };
+      upload_transition: {
+        Args: {
+          actor: string;
+          sid: string;
+          step: string;
+          remote: string;
+          rid: string;
+        };
+        Returns: Database["public"]["Tables"]["upload_sessions"]["Row"];
+      };
     };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;
