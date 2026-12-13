@@ -3,6 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { scanTracked } from "./secret-scan.mjs";
 
 const blocked = [
   [/(^|\/)\.env(?!\.example$)/, "environment file"],
@@ -58,6 +59,11 @@ function main() {
   const errors = checkSourceList(paths);
   if (errors.length) {
     for (const error of errors) console.error("✗ " + error);
+    process.exit(1);
+  }
+  const { findings } = scanTracked();
+  if (findings.length) {
+    for (const f of findings) console.error(`✗ ${f.path}:${f.line} ${f.rule}`);
     process.exit(1);
   }
   mkdirSync("submission", { recursive: true });

@@ -27,6 +27,7 @@
 - [ ] P7-01 Capture actual screenshots for five UAS points, complete Indonesian report and source ZIP.
   - 2026-12-14: Source archive tooling and the [submission kit](SUBMISSION.md) added (`pnpm package:source`, report-to-weight map, capture checklist). The Indonesian report draft is kept outside the public repo. Remaining: owner captures and final PDF.
 - [ ] P7-02 Verify no secrets, link and demo credentials delivered privately; Mentari submission by owner.
+  - 2026-12-14: `pnpm secrets:scan` added to CI and to `pnpm package:source`. It found nothing in 155 tracked files, and a scan of all lines added in 37 reachable commits also found nothing. Remaining owner steps: private Demo delivery and Mentari submission ([checklist](SUBMISSION.md#before-you-submit)).
 
 For each completed item, append the date, commit, commands, outcomes, evidence path, and blockers.
 

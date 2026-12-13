@@ -19,7 +19,8 @@
     "seed:demo": "node --env-file-if-exists=.env.local scripts/seed.mjs",
     "deploy:check": "node scripts/deploy-check.mjs",
     "db:types": "node scripts/schema-types.mjs",
-    "package:source": "node scripts/source-zip.mjs"
+    "package:source": "node scripts/source-zip.mjs",
+    "secrets:scan": "node scripts/secret-scan.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1189.0",
