@@ -2,7 +2,7 @@
 
 # Implementation backlog
 
-**Current handoff, 2026-12-13.** Phase 3 evidence is recorded in 8936b3c. Phase 4 in progress, see the upload log. Publish updated progress to GitHub at every milestone or blocker under [the continuity instructions](../AGENTS.md#github-continuity).
+**Current handoff, 2026-12-13.** Phase 3 evidence is recorded in 8936b3c. Phase 4 implemented. Resume P5-01 after checking the latest CI. Publish updated progress to GitHub at every milestone or blocker under [the continuity instructions](../AGENTS.md#github-continuity).
 - [x] P0-01 Read source exam and all locked decisions; verify installed toolchain and official docs; record exact versions.
 - [x] P0-02 Record the owner's decision on the dedicated R2 account, payment methods, and lecturer demo.
 - [x] P1-01 Scaffold Next.js, pnpm, TS strict, ESLint/Prettier; scripts, CI, .gitignore.
@@ -15,7 +15,7 @@
 - [x] P3-03 Quota reservation, idempotency and operation journal integration.
 - [x] P4-01 Uppy 6 signer contract spike against isolated B2 under ADR-10; validate multipart bind, CORS, part lengths, copy preconditions and replay isolation.
 - [x] P4-02 Implement upload reserve/sign/bind/finalize/abort; immutable final promotion, staging cleanup, verify formats/size.
-- [ ] P4-03 Duplicate dialog, progress, retry/resume/cancel, invalidation; real fixtures and seed script.
+- [x] P4-03 Duplicate dialog, progress, retry/resume/cancel, invalidation; real fixtures and seed script.
 - [ ] P5-01 Search and file listing pagination, preview/download/share expiry.
 - [ ] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair.
 - [ ] P5-03 Audit, stats/charts, TanStack Query, Zustand, Redis cache and rate limits.
@@ -92,3 +92,13 @@ Chromium Uppy signRequest at localhost completed a real 50,000,000-byte PDF in t
 - T07 and T11. REST oversize rejection, browser format denial, bad magic, malformed Office archive, expired session, wrong key, upload ID and part checks. T09 uses browser conflict and keep-both flow plus database replacement tests. T10 uses the existing quota tests. T12 replay left the immutable version unchanged. T22 includes a mismatched copy version, late staging version and failed verification with quota held until cleanup. These fault injections are offline.
 - Local production build and five Chromium tests passed. 16 unit and 11 local integration tests passed. Two Docker Supabase integration tests run on CI. The first transport CI failed formatting. Check the latest run.
 - Endpoints follow API_SPEC. Admin POST /api/v1/uploads/cleanup with an empty JSON object processes small batches of canceled or expired sessions and outstanding cleanup operations. Opening the upload picker requests cleanup. Repeat as needed after the 305-second safety interval. No scheduled worker. Failed or interrupted verification needs review if the process dies before recording failure. Never release quota on uncertain removal.
+
+### Phase 4 verification and recovery
+
+[GitHub Actions at 196026e](https://github.com/morrispes5/nisacloud/actions/runs/49108401114) passed lint, formatting, typecheck, 16 unit tests, 13 integration tests including disposable Supabase, production build and five Chromium tests. The local five-test suite also passed after adding drag/drop, cancel and replace coverage. CI uses disposable Supabase and does not have access to the live storage account.
+
+A final read-only check matched exactly three latest objects per bucket to the local DB by key, length and ETag. All five version lists had no extra versions, delete markers or open multipart uploads. All approved boundary and replay artifacts were removed. Quota shows 220,002 bytes used, zero reserved and zero pending cleanup. The 15 synthetic documents remain private. No payment method, deployment or hosted database import.
+
+The original workstation generated the ignored .env.uat-import.sql via node scripts/prepare-b2-import.mjs. The offline import test preserved UUIDs, checked 5 buckets, 16 folders, 15 files and 36 audit events, and rejected a second import. Never run the earlier folder-only SQL. Obtain owner approval for the hosted database. Check physical ownership before import. Preserve private files outside Git. A new clone can continue Phase 5 with local tests.
+
+Local reproduction tools are scripts/uas-fixtures.py (python-docx 1.2.0, openpyxl 3.1.5, Pillow 13 and reportlab 5.1.3) and scripts/upload-uas.mjs (Node 24 with react-server conditions). Do not regenerate over the verified fixtures. Live commands are opt-in and tied to the private journal on the original workstation. Do not rerun live tests without fresh authorization. Repeat a deployed, signed-in browser smoke test in Phase 6. A hosted CORS origin and private Supabase configuration remain outstanding.

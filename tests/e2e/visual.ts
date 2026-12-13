@@ -74,7 +74,11 @@ export async function explorer(page: Page, role: string) {
     await page.route("**/api/v1/uploads**", (route) => {
       const url = new URL(route.request().url());
       const body = route.request().postDataJSON();
-      if (url.pathname.endsWith("/uploads") && body.name === "sample.pdf")
+      if (
+        url.pathname.endsWith("/uploads") &&
+        body.name === "sample.pdf" &&
+        body.overwriteFileId !== "1"
+      )
         return route.fulfill({
           status: 409,
           json: { error: { code: "NAME_CONFLICT", existingFileId: "1" } },
@@ -118,6 +122,29 @@ export async function explorer(page: Page, role: string) {
     await expect(panel.getByText("Berhasil diunggah")).toBeVisible();
     expect(puts).toBe(1);
     await capture(page, "upload-dialog", 390);
+    const drop = () =>
+      panel.locator(".drop").evaluate((node) => {
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(
+          new File(["%PDF-1.4"], "sample.pdf", { type: "application/pdf" }),
+        );
+        node.dispatchEvent(
+          new DragEvent("drop", {
+            bubbles: true,
+            cancelable: true,
+            dataTransfer,
+          }),
+        );
+      });
+    await drop();
+    await panel.getByRole("button", { name: "Batalkan" }).click();
+    await expect(panel.getByText("Dibatalkan")).toBeVisible();
+    expect(puts).toBe(1);
+    await drop();
+    await panel.getByRole("button", { name: "Timpa" }).click();
+    await expect(panel.getByText("Berhasil diunggah")).toHaveCount(2);
+    expect(puts).toBe(2);
+
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.getByRole("button", { name: "Folder baru" }).click();

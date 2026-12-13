@@ -110,6 +110,16 @@ it.skipIf(!local || env.GITHUB_ACTIONS !== "true")(
         .select("reserved_bytes")
         .single();
       expect(reserved.data?.reserved_bytes).toBe(100000000);
+      // Exercise the same single composite response that the REST handlers consume.
+      const canceled = await service.rpc("upload_transition", {
+        actor: admin!.id,
+        sid: success.id,
+        step: "cancel",
+        remote: "",
+        rid: crypto.randomUUID(),
+      });
+      expect(canceled.error).toBeNull();
+      expect(canceled.data).toMatchObject({ id: success.id, state: "error" });
       const abort = await service.rpc("abort_upload", {
         actor: admin!.id,
         sid: success.id,
