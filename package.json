@@ -17,6 +17,7 @@
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
     "seed:demo": "node --env-file-if-exists=.env.local scripts/seed.mjs",
+    "deploy:check": "node scripts/deploy-check.mjs",
     "db:types": "node scripts/schema-types.mjs"
   },
   "dependencies": {

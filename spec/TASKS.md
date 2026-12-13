@@ -20,7 +20,7 @@
 - [x] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair. Merged in PR #3 (be5fe05), CI green on main. Live file delete and app-driven temporary bucket delete pending owner approval (see TEST_EVIDENCE).
 - [ ] P5-03 Audit, stats/charts, TanStack Query, Zustand, Redis cache and rate limits.
 - [ ] P6-01 Unit/integration/E2E tests T01–T22, security and responsive QA; record evidence.
-- [ ] P6-02 Owner approves production provisioning/deployment; Vercel main auto deploy, final CORS.
+- [ ] P6-02 Owner approves production provisioning/deployment; Vercel main auto deploy, final CORS. Repository side prepared (runbook, env check, health, CORS script); provisioning and deploy not started.
 - [ ] P6-03 Live smoke from other device, provider console proof, verify free usage.
 - [ ] P7-01 Capture actual screenshots for five UAS points, complete Indonesian report and source ZIP.
 - [ ] P7-02 Verify no secrets, link and demo credentials delivered privately; Mentari submission by owner.
@@ -153,3 +153,17 @@ Branch `phase5-delete`. Implements FR-12 file deletion and closes the applicatio
 Merged to main as be5fe05 (PR #3). [Push run 49118622110](https://github.com/morrispes5/nisacloud/actions/runs/49118622110) on main passed. `B2_ENABLE_DELETE` stays off.
 
 Next safe action: P5-03 (audit view, stats and charts, TanStack Query, Zustand, cache and rate limits). Open live checks are listed in [TEST_EVIDENCE](TEST_EVIDENCE.md#open-live-checks).
+
+## Phase 6 log
+
+### Deployment preparation · 2026-12-13
+
+Branch `phase6-prep`. Order changed with the owner's architect: deployment (UAS task 5, 30%) is prepared before P5-03, which has no direct exam weight. No account, project, key or deployment was created.
+
+- [Phase 6 runbook](DEPLOYMENT.md#phase-6-runbook-b2-under-adr-10-and-adr-11): what the owner provides, the Production variable list, the order (Supabase, seed, private import, Upstash, Vercel, origin, B2 CORS, smoke) and a UAS task 5 checklist mapped to evidence.
+- `GET /api/v1/health` per API_SPEC: status, Vercel environment and short commit only, `no-store`, 30 per minute per IP, stays up if the limiter is unavailable.
+- `scripts/deploy-check.mjs` (`pnpm deploy:check`): offline check of a production env file. Flags local origins, swapped Supabase keys, missing Upstash (the limiter fails closed on Vercel), browser-exposed secrets, seed passwords and inconsistent B2 switches. Prints names and feature switches only.
+- `scripts/b2-cors.mjs`: dry run by default; verifies each bound bucket against `.env.b2-bindings.json` and shows the current and planned CORS origin by logical name. `--apply` needs `B2_CORS_CONFIRM` equal to the origin and uses `ifRevisionIs`. Needed because the five buckets only allow `http://localhost:3000` and uploads go straight from the browser to B2. Not run.
+- `scripts/seed.mjs` can seed a hosted project only with `SEED_REMOTE_HOST` equal to its hostname.
+- Tests: 6 new unit tests (`deploy-env.test.ts`, `health.test.ts`).
+
