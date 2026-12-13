@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { authClient, currentProfile } from "./auth";
 import { allowWorkspace } from "./limiter";
+import { auditAfter } from "../lib/audit-cursor";
 
 // Only these detail keys leave the server; everything else in details is dropped.
 const detailKeys = ["purpose"] as const;
@@ -96,9 +97,7 @@ export async function listAudit(input: AuditQuery) {
   if (input.outcome) request = request.eq("outcome", input.outcome);
   if (input.after) {
     const [at, id] = input.after;
-    request = request.or(
-      `created_at.lt."${at}",and(created_at.eq."${at}",id.gt.${id})`,
-    );
+    request = request.or(auditAfter(at, id));
   }
   const { data, error } = await request;
   if (error) throw error;
