@@ -493,6 +493,10 @@ export function Workspace({
             id={modal.entry.id}
             name={modal.entry.name}
             admin={admin}
+            onDeleted={() => {
+              dialog.current?.close();
+              router.refresh();
+            }}
           />
         )}
         {admin && modal.entry?.size === null && (

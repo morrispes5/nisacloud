@@ -135,4 +135,18 @@ Branch `phase5-links`. Implements FR-08, FR-10 and AC11 (T16) at application lev
 
 Merged to main as bcbcdbe (PR #2) on owner approval. [Push run 49116906398](https://github.com/morrispes5/nisacloud/actions/runs/49116906398) on main passed. `B2_ENABLE_READ` stays off.
 
-Next safe action: P5-02 (file delete, temporary bucket flow, reconciliation dry-run). Separately, with owner approval, run one live check on an approved environment with `B2_ENABLE_READ=true` against one synthetic file (preview, download, share, and the same URL after expiry). Then P5-02.
+### P5-02 file delete, temporary bucket and reconciliation · 2026-12-13
+
+Branch `phase5-delete`. Implements FR-12 file deletion and closes the application side of AC09 (T14).
+
+- `DELETE /api/v1/files/:id` per API_SPEC. Same origin, active profile, workspace rate limit, strict body `{confirmation}` and a UUID `Idempotency-Key`. Demo is denied and audited (`delete_file`). The typed name must equal the stored name exactly, otherwise 409 `STATE_CONFLICT` before any storage call. Missing files return 404 and a file with an active overwrite upload returns 409 `ACTIVE_UPLOAD`.
+- Flow. `begin_delete` (existing, idempotent per key) marks the file `deleting` and journals a `delete_file` operation with the object key. The server resolves the B2 bucket name through ADR-11, refuses if another file row still points at the same key, removes every object version and unfinished multipart upload for that key with the existing `cleanKey`, then calls `finish_delete` to delete the row, release quota and audit success. 204 on completion. If the provider step fails the row stays `deleting` and the response is 202 with the operation ID. A retry with the same key resumes the same operation.
+- Gate. Object deletion is behind `B2_ENABLE_DELETE` (default false, now documented for files in SECRETS.md). When off the endpoint returns 503 `STORAGE_DISABLED` and changes nothing.
+- Reconciliation. `POST /api/v1/operations/reconcile` now also repairs pending `delete_file` operations (only with the delete flag on), connects to the B2 management API only when bucket operations are pending, and accepts `{"dryRun": true}` to list pending operations (id, kind, state, attempts, last error) without any provider call.
+- Temporary bucket and protected bucket policy were already implemented and tested in Phase 3 (`manage_entry` with `PROTECTED_BUCKET`, `BUCKET_NOT_EMPTY` and typed-name confirmation, plus the existing bucket delete dialog). No change in this slice.
+- UI. The file details dialog has an admin-only Delete file action. It asks for the exact file name, keeps one idempotency key across retries, closes the dialog and refreshes the listing on 204, and shows a pending message on 202. Bilingual labels.
+- Tests. 12 new unit tests in `tests/unit/delete-file.test.ts`. The explorer Playwright check now covers the delete control for both roles and the exact-name gate. Database functions keep their existing PGlite coverage. Evidence is collected in [TEST_EVIDENCE](TEST_EVIDENCE.md).
+- Local results (Node 24, pnpm 11.25.0): lint, format check, typecheck, `pnpm test` 37 passed, `pnpm test:integration` 15 passed and 2 Supabase-only skipped, `pnpm build` passed with `/api/v1/files/[id]`. Playwright did not run locally because the browser download host is blocked in this container.
+- Not verified live: object deletion on the real B2 account and bucket deletion through the app UI. No live storage call, deployment or production write.
+
+Next safe action: P5-03 (audit view, stats and charts, TanStack Query, Zustand, cache and rate limits). Open live checks are listed in [TEST_EVIDENCE](TEST_EVIDENCE.md#open-live-checks).
