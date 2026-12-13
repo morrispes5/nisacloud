@@ -18,7 +18,7 @@
 - [x] P4-03 Duplicate dialog, progress, retry/resume/cancel, invalidation; real fixtures and seed script.
 - [x] P5-01 Search and file listing pagination, preview/download/share expiry. Search merged in PR #1 (066b560), links merged in PR #2 (bcbcdbe), CI green on main for both. Live B2 check of the links (T16 expiry, response headers) still pending owner approval.
 - [x] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair. Merged in PR #3 (be5fe05), CI green on main. Live file delete and app-driven temporary bucket delete pending owner approval (see TEST_EVIDENCE).
-- [x] P5-03 Audit, stats/charts, Redis cache and rate limits (branch `phase5-insights`). TanStack Query and Zustand deferred, see the P5-03 log.
+- [x] P5-03 Audit, stats/charts, Redis cache and rate limits. Merged in PR #5 (50f1045), CI green on main. TanStack Query and Zustand deferred, see the P5-03 log.
 - [ ] P6-01 Unit/integration/E2E tests T01–T22, security and responsive QA; record evidence.
 - [ ] P6-02 Owner approves production provisioning/deployment; Vercel main auto deploy, final CORS. Repository side prepared (runbook, env check, health, CORS script); provisioning and deploy not started.
 - [ ] P6-03 Live smoke from other device, provider console proof, verify free usage.
@@ -166,6 +166,10 @@ Branch `phase5-insights`. Mock and local only: no Upstash, Supabase project or B
 - Deferred: TanStack Query and Zustand. Both would be new dependencies and a client data-layer refactor with no exam weight; server components and `router.refresh()` already cover refresh after mutations. Recharts not added; CSS bars instead.
 
 Tests: `tests/unit/insights.test.ts` (7: aggregation, cache hit, revision miss, Redis down and malformed, stats endpoint 401/200/429, audit parsing, redaction, admin-only keyset paging), `tests/unit/limiter.test.ts` (2: read fallback and fail-closed scopes, separate link window), `tests/integration/supabase.test.ts` "pages audit events by keyset for admin only" (CI local Supabase), e2e audit link, API status and empty audit page in `tests/e2e/login.spec.ts`. Local: lint, format, typecheck, 52 unit, integration 15 passed + 3 skipped (local Supabase only), build.
+
+- CI on 9b9aaea: [pull request run 49122682701](https://github.com/morrispes5/nisacloud/actions/runs/49122682701) and [push run 49122669867](https://github.com/morrispes5/nisacloud/actions/runs/49122669867) passed lint, format, typecheck, 52 unit tests, 18 integration tests including the audit keyset test on disposable Supabase, build and 5 Chromium tests.
+
+Merged to main as 50f1045 (PR #5). [Push run 49123140453](https://github.com/morrispes5/nisacloud/actions/runs/49123140453) on main passed. Not verified live: Redis cache hits and the limiter on Upstash, audit and stats on the hosted database.
 
 ## Phase 6 log
 
