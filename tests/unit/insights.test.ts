@@ -232,14 +232,15 @@ it("audit query validates filters and cursors strictly", () => {
   expect(
     parseAudit(new URLSearchParams({ cursor, outcome: "denied", limit: "10" })),
   ).toMatchObject({ limit: 10, outcome: "denied" });
-  for (const bad of [
+  const bads: Record<string, string>[] = [
     { limit: "101" },
     { outcome: "anything" },
     { action: "DROP TABLE" },
     { cursor: "not-a-cursor" },
     { cursor: Buffer.from('["x","y"]').toString("base64url") },
     { extra: "1" },
-  ])
+  ];
+  for (const bad of bads)
     expect(parseAudit(new URLSearchParams(bad))).toBeNull();
   expect(parseAudit(new URLSearchParams("limit=1&limit=2"))).toBeNull();
 });
