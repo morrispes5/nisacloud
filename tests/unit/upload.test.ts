@@ -2,6 +2,8 @@ import { it, expect, vi } from "vitest";
 import { S3Client } from "@aws-sdk/client-s3";
 import {
   operation,
+  cleanKey,
+  promote,
   sign,
   partBytes,
   inspectZip,
@@ -94,13 +96,11 @@ it("presigns the exact length and MIME without forwarding forbidden browser head
   expect(new URL(part.url).searchParams.get("partNumber")).toBe("10");
 });
 it("prevents short or unbound multipart completion", async () => {
-  const send = vi
-    .spyOn(client, "send")
-    .mockResolvedValue({
-      Key: key,
-      UploadId: uploadId,
-      Parts: [{ PartNumber: 1, Size: 3, ETag: "tag" }],
-    } as never);
+  const send = vi.spyOn(client, "send").mockResolvedValue({
+    Key: key,
+    UploadId: uploadId,
+    Parts: [{ PartNumber: 1, Size: 3, ETag: "tag" }],
+  } as never);
   try {
     await expect(
       sign(client, "bucket-test", bound, { key, method: "POST", uploadId }),
@@ -115,4 +115,55 @@ it("rejects disguised archives and non-approved extensions", () => {
   );
   expect(mimeFor("A.JPEG")).toBe("image/jpeg");
   expect(mimeFor("a.pdf.exe")).toBeUndefined();
+});
+
+it("rejects wrong PDF magic and refuses to promote an unverified version", async () => {
+  const spy = vi.spyOn(client, "send");
+  const session = { ...s, name: "test.pdf", expected_bytes: 8 };
+  const head = {
+    ContentLength: 8,
+    ContentType: s.mime_type,
+    VersionId: "verified",
+    ETag: "tag",
+  };
+  const content = (data: string) => ({
+    ContentLength: 8,
+    Body: { transformToByteArray: async () => Buffer.from(data) },
+  });
+  try {
+    spy
+      .mockResolvedValueOnce(head as never)
+      .mockResolvedValueOnce(content("notapdf!") as never);
+    await expect(promote(client, "bucket-test", session)).rejects.toThrow(
+      "INVALID_FILE",
+    );
+    spy
+      .mockResolvedValueOnce(head as never)
+      .mockResolvedValueOnce(content("%PDF-1.4") as never)
+      .mockResolvedValueOnce({ CopySourceVersionId: "different" } as never);
+    await expect(promote(client, "bucket-test", session)).rejects.toThrow(
+      "UNVERIFIED",
+    );
+  } finally {
+    spy.mockRestore();
+  }
+});
+it("fails cleanup if a late version appears during confirmation", async () => {
+  const k =
+    "staging/" + crypto.randomUUID() + "/" + crypto.randomUUID() + ".pdf";
+  const spy = vi
+    .spyOn(client, "send")
+    .mockResolvedValueOnce({} as never)
+    .mockResolvedValueOnce({} as never)
+    .mockResolvedValueOnce({} as never)
+    .mockResolvedValueOnce({
+      Versions: [{ Key: k, VersionId: "late" }],
+    } as never);
+  try {
+    await expect(cleanKey(client, "bucket-test", k)).rejects.toThrow(
+      "CLEANUP_PENDING",
+    );
+  } finally {
+    spy.mockRestore();
+  }
 });

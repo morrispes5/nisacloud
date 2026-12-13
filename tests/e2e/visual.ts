@@ -70,6 +70,56 @@ export async function explorer(page: Page, role: string) {
   await expect(page.getByText("KRS.docx", { exact: true })).toBeVisible();
   await capture(page, "explorer-" + role, 1440);
   if (role === "admin") {
+    let puts = 0;
+    await page.route("**/api/v1/uploads**", (route) => {
+      const url = new URL(route.request().url());
+      const body = route.request().postDataJSON();
+      if (url.pathname.endsWith("/uploads") && body.name === "sample.pdf")
+        return route.fulfill({
+          status: 409,
+          json: { error: { code: "NAME_CONFLICT", existingFileId: "1" } },
+        });
+      if (url.pathname.endsWith("/sign"))
+        return route.fulfill({
+          json: {
+            url: url.origin + "/test-put",
+            key: "staging/test",
+            headers: { "Content-Type": "application/pdf" },
+          },
+        });
+      return route.fulfill({
+        json: { data: { sessionId: "local", key: "staging/test" } },
+      });
+    });
+    await page.route("**/test-put", (route) => {
+      puts++;
+      return route.fulfill({
+        status: 200,
+        headers: { ETag: '"test"' },
+        body: "",
+      });
+    });
+    await page.getByRole("button", { name: "Unggah berkas" }).click();
+    const panel = page.getByRole("dialog");
+    await panel.locator("input[type=file]").setInputFiles([
+      {
+        name: "sample.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("%PDF-1.4"),
+      },
+      {
+        name: "invalid.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("text"),
+      },
+    ]);
+    await expect(panel.getByText(/Periksa isi/)).toBeVisible();
+    await panel.getByRole("button", { name: "Simpan keduanya" }).click();
+    await expect(panel.getByText("Berhasil diunggah")).toBeVisible();
+    expect(puts).toBe(1);
+    await capture(page, "upload-dialog", 390);
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.getByRole("button", { name: "Folder baru" }).click();
     await page.locator("#entry").fill("../invalid");
     await page

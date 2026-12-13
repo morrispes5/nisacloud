@@ -535,3 +535,44 @@ it("keeps provider suffixes private and logical bucket names stable under RLS", 
     await db.exec("rollback;reset role");
   }
 });
+
+it("locks multipart identity and holds quota after a failed promotion until expiry", async () => {
+  await db.exec("set role service_role");
+  try {
+    const sid = await reserve(
+      admin,
+      crypto.randomUUID(),
+      12000000,
+      null,
+      "multipart.pdf",
+    );
+    const step = (action: string, value = "", actor = admin) =>
+      scalar(
+        "select state from upload_transition($1,$2,$3,$4,gen_random_uuid())",
+        [actor, sid, action, value],
+      );
+    await expect(step("init", "", demo)).rejects.toThrow(/FORBIDDEN/);
+    await expect(step("single")).rejects.toThrow(/STATE_CONFLICT/);
+    expect(await step("init")).toBe("uploading");
+    await expect(step("part", "remote")).rejects.toThrow(/STATE_CONFLICT/);
+    await step("bind", "remote");
+    await expect(step("bind", "other")).rejects.toThrow(/STATE_CONFLICT/);
+    await step("part", "remote");
+    expect(await step("verify")).toBe("verifying");
+    await expect(step("cancel")).rejects.toThrow(/STATE_CONFLICT/);
+    await db.query("select fail_upload($1,$2,gen_random_uuid())", [admin, sid]);
+    await expect(step("part", "remote")).rejects.toThrow(/STATE_CONFLICT/);
+    await expect(
+      db.query("select abort_upload($1,$2,true)", [admin, sid]),
+    ).rejects.toThrow(/CLEANUP_PENDING/);
+    expect(await quota()).toMatchObject({ reserved_bytes: 24000000 });
+    await db.query(
+      "update upload_sessions set max_write_signature_expires_at=now() where id=$1",
+      [sid],
+    );
+    await db.query("select abort_upload($1,$2,true)", [admin, sid]);
+    expect(await quota()).toMatchObject({ reserved_bytes: 0 });
+  } finally {
+    await db.exec("reset role");
+  }
+});

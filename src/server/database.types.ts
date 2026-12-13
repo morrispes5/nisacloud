@@ -345,6 +345,10 @@ export type Database = {
         Args: { actor: string; operation: string };
         Returns: Database["public"]["Tables"]["operations"]["Row"];
       };
+      fail_upload: {
+        Args: { actor: string; sid: string; rid: string };
+        Returns: undefined;
+      };
       finalize_upload: {
         Args: {
           actor: string;

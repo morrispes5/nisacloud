@@ -19,6 +19,7 @@ export default defineConfig({
     env: {
       NEXT_PUBLIC_APP_URL: baseURL,
       B2_ENABLE_MANAGEMENT: "false",
+      B2_ENABLE_UPLOAD: "false",
       B2_ENABLE_DELETE: "false",
       UPSTASH_REDIS_REST_URL: "",
       UPSTASH_REDIS_REST_TOKEN: "",

@@ -2,7 +2,7 @@
 
 # Implementation backlog
 
-**Current handoff, 2026-12-13.** Phase 3 evidence is recorded in 8936b3c. P4-01 in progress, see the upload log. Publish updated progress to GitHub at every milestone or blocker under [the continuity instructions](../AGENTS.md#github-continuity).
+**Current handoff, 2026-12-13.** Phase 3 evidence is recorded in 8936b3c. Phase 4 in progress, see the upload log. Publish updated progress to GitHub at every milestone or blocker under [the continuity instructions](../AGENTS.md#github-continuity).
 - [x] P0-01 Read source exam and all locked decisions; verify installed toolchain and official docs; record exact versions.
 - [x] P0-02 Record the owner's decision on the dedicated R2 account, payment methods, and lecturer demo.
 - [x] P1-01 Scaffold Next.js, pnpm, TS strict, ESLint/Prettier; scripts, CI, .gitignore.
@@ -13,8 +13,8 @@
 - [x] P3-01 Evaluate Backblaze B2 first under ADR-10. Cancel if any payment method is required. Verify managed bucket creation, listing, deletion, CORS, and recovery before accepting the provider.
 - [x] P3-02 Folder create/list/empty delete, breadcrumbs, parent integrity.
 - [x] P3-03 Quota reservation, idempotency and operation journal integration.
-- [ ] P4-01 Uppy 6 signer contract spike against isolated R2; validate multipart bind, CORS, part lengths, copy preconditions and replay isolation.
-- [ ] P4-02 Implement upload reserve/sign/bind/finalize/abort; immutable final promotion, staging cleanup, verify formats/size.
+- [x] P4-01 Uppy 6 signer contract spike against isolated B2 under ADR-10; validate multipart bind, CORS, part lengths, copy preconditions and replay isolation.
+- [x] P4-02 Implement upload reserve/sign/bind/finalize/abort; immutable final promotion, staging cleanup, verify formats/size.
 - [ ] P4-03 Duplicate dialog, progress, retry/resume/cancel, invalidation; real fixtures and seed script.
 - [ ] P5-01 Search and file listing pagination, preview/download/share expiry.
 - [ ] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair.
@@ -84,3 +84,11 @@ Local validation: pnpm test (9 passed), pnpm test:integration (10 passed, 2 CI-o
 
 2026-12-13, initial transport checkpoint. Pinned Uppy Core 6.3.2, AWS S3 plugin 6.3.1 and AWS SDK 3.1189.0. A synthetic PDF reached private B2 through a signed PUT. A version-specific copy passed verification. Two more writes with one staging signature changed staging bytes while the final version ID and bytes stayed unchanged. Chromium multipart and fixture publication are in progress. Check the ignored test journals before attempting cleanup. No production database writes.
 Chromium Uppy signRequest at localhost completed a real 50,000,000-byte PDF in ten parts. ListParts verified the binding and part lengths. The copied download matched SHA-256. Use content-length for parts, omit XML completion length from the signature, and bind the MIME on PUT/init. Temporary objects await signature expiry. Local lint, typecheck and 14 unit tests passed.
+
+### Phase 4 application checkpoint
+
+- T05. The isolated Uppy Chromium harness reserved, signed, promoted, downloaded and compared SHA-256 for all 15 synthetic documents on B2. One transient PUT 500 recovered. Metadata is in local PGlite. No public deployment.
+- T06 and T08. Two direct 50,000,000-byte multipart transfers passed final length and hash checks. In the second, Playwright reset the connection for part 3 once. Uppy recovered. Temporary boundary objects are intentionally excluded from published files. The browser harness exercised the actual transfer module with local database callbacks. The deployed application path remains untested.
+- T07 and T11. REST oversize rejection, browser format denial, bad magic, malformed Office archive, expired session, wrong key, upload ID and part checks. T09 uses browser conflict and keep-both flow plus database replacement tests. T10 uses the existing quota tests. T12 replay left the immutable version unchanged. T22 includes a mismatched copy version, late staging version and failed verification with quota held until cleanup. These fault injections are offline.
+- Local production build and five Chromium tests passed. 16 unit and 11 local integration tests passed. Two Docker Supabase integration tests run on CI. The first transport CI failed formatting. Check the latest run.
+- Endpoints follow API_SPEC. Admin POST /api/v1/uploads/cleanup with an empty JSON object processes small batches of canceled or expired sessions and outstanding cleanup operations. Opening the upload picker requests cleanup. Repeat as needed after the 305-second safety interval. No scheduled worker. Failed or interrupted verification needs review if the process dies before recording failure. Never release quota on uncertain removal.

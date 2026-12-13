@@ -64,3 +64,6 @@ async function limitKeys(
     (result) => result.success && result.reason !== "timeout",
   );
 }
+export function allowSign(actor: string) {
+  return limitKeys([["sign:" + actor, 120]], "sign");
+}

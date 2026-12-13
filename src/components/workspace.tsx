@@ -14,7 +14,6 @@ import {
   Menu,
   X,
   FolderPlus,
-  Upload,
   Search,
   Grid2X2,
   List,
@@ -25,6 +24,7 @@ import {
   Plus,
   RefreshCw,
 } from "lucide-react";
+import { UploadDialog } from "./upload-dialog";
 import { Preferences } from "./preferences";
 import { Brand, FileMark } from "./brand";
 import { EntryDialog, type Edit } from "./entry-dialog";
@@ -281,13 +281,11 @@ export function Workspace({
                       <FolderPlus />
                       {t("folder")}
                     </button>
-                    <button
-                      className="action solid"
-                      onClick={() => show(t("upload"))}
-                    >
-                      <Upload />
-                      {t("upload")}
-                    </button>
+                    <UploadDialog
+                      bucketId={active.id}
+                      folderId={current?.id}
+                      destination={current?.name ?? active.name}
+                    />
                   </>
                 ) : (
                   <button

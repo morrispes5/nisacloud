@@ -645,3 +645,56 @@ dialog.drawer {
 .info button:disabled {
   opacity: 0.65;
 }
+
+dialog.transfers {
+  width: min(520px, 94%);
+  max-height: 90dvh;
+  overflow: auto;
+  background: var(--card);
+  border-radius: 22px;
+  box-shadow: 0 20px 80px #130f3930;
+}
+.transfers h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.transfers p,
+.transfers li div {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.transfers button.drop {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding: 24px 10px;
+  border: 2px dashed var(--primary);
+  color: var(--foreground);
+  background: var(--tint);
+  border-radius: 16px;
+  gap: 8px;
+  cursor: pointer;
+}
+.transfers .drop[data-hover="true"],
+.transfers .drop:hover {
+  outline: 3px solid var(--primary);
+}
+.transfers li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.transfers li button {
+  margin: 6px 6px 0 0;
+}
+.transfers progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--primary);
+  height: 10px;
+  margin-top: 6px;
+}
+.transfers button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}

@@ -161,6 +161,16 @@ for (const account of accounts)
       Origin: "http://127.0.0.1:3147",
       "Idempotency-Key": randomUUID(),
     };
+    const deniedUpload = await client.post("/api/v1/uploads", {
+      headers,
+      data: {
+        bucketId: randomUUID(),
+        sizeBytes: 50000001,
+        name: "test.pdf",
+        mimeType: "application/pdf",
+      },
+    });
+    expect(deniedUpload.status()).toBe(account.role === "demo" ? 403 : 413);
     const denied = await client.post("/api/v1/buckets", {
       headers,
       data: { name: "bucket-demo-uas" },

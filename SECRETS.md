@@ -29,3 +29,6 @@ gh secret list --repo morrispes5/nisacloud
 ```
 
 Verify presence by name. Never echo values, request them in chat, place them on a command line, or create a workflow to extract them. Rotate any exposed credential at the provider, update each authorized consumer and revoke the old value. Never share a GitHub token between accounts. See [GitHub secret usage](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) and [CLI reference](https://cli.github.com/manual/gh_secret_set).
+## Phase 4 upload settings
+
+B2_ENABLE_UPLOAD defaults to false. The server also requires B2_REGION (eu-central-003 for the approved account) plus the existing application key pair. Keep bucket management and deletion flags off. Enable uploads only in an approved environment with matching private bindings, trusted origin, complete migrations and CORS. Keep the ignored .env.uat-files directory, .env.uat-sessions.json, .env.b2-pg and .env.uat-import.sql out of Git. The original workstation holds these files. GitHub Actions secrets do not automatically configure development sessions or hosting.

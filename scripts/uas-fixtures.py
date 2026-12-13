@@ -69,4 +69,5 @@ assert len(items)==15 and len({i["bucket"] for i in items})==5
 (out/"manifest.json").write_text(json.dumps(items,indent=2))
 print("Generated 15 synthetic documents in five groups")
 sample=(out/"bucket-dosen/RPS/RPS_Cloud.pdf").read_bytes()
-(out/"boundary.pdf").write_bytes(sample.rstrip()+b" "*(50_000_000-len(sample.rstrip())))
+offset=sample.rindex(b"startxref")
+(out/"boundary.pdf").write_bytes(sample[:offset]+b" "*(50_000_000-len(sample))+sample[offset:])

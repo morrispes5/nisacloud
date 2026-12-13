@@ -153,6 +153,19 @@ async function main() {
           ),
       );
   });
+  let interrupted = false;
+  if (mode === "boundary")
+    await page.route(
+      (url) => url.searchParams.get("partNumber") === "3",
+      (route) => {
+        if (!interrupted && route.request().method() === "PUT") {
+          interrupted = true;
+          console.log("Simulated interruption on part 3");
+          return route.abort("connectionreset");
+        }
+        return route.continue();
+      },
+    );
   const batch =
     mode === "boundary"
       ? [
@@ -289,7 +302,8 @@ async function main() {
       );
       if (
         verified.ContentLength !== 50000000 ||
-        ops.filter((v) => v === "part").length !== 10
+        !interrupted ||
+        ops.filter((v) => v === "part").length < 10
       )
         throw Error("Boundary failure");
       await transition(s.id, "cancel");
