@@ -165,12 +165,26 @@ export async function explorer(page: Page, role: string) {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.getByRole("button", { name: "Daftar", exact: true }).click();
   await page.getByRole("searchbox").fill("none");
-  await expect(page.getByText("Tidak ada hasil yang cocok.")).toBeVisible();
+  await expect(
+    page.getByText('Tidak ada berkas bernama "none".'),
+  ).toBeVisible();
+  await page.getByRole("searchbox").fill("NILAI");
+  const results = page.getByRole("region", { name: "Hasil pencarian" });
+  await expect(results.getByText("Nilai_Mahasiswa.pdf")).toBeVisible();
+  await expect(results.getByText("bucket-akademik")).toBeVisible();
+  await expect(results.getByText("KRS.docx")).toHaveCount(0);
+  await capture(page, "search-" + role, 390);
   await page.getByRole("searchbox").fill("krs");
-  await page.getByText("KRS.docx", { exact: true }).click();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("searchbox").clear();
+  await results.getByText("KRS.docx", { exact: true }).click();
+  await expect(page.getByRole("searchbox")).toHaveValue("");
+  await expect(page.getByText("KRS.docx", { exact: true })).toBeVisible();
+  await page.goto("/id/buckets");
+  await page.getByRole("searchbox").fill("data");
+  await expect(
+    page.getByRole("link", { name: /Data_Mahasiswa\.xlsx/ }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Hapus pencarian" }).click();
+  await page.goto("/id/buckets/1");
   await page.getByRole("button", { name: "Gelap" }).click();
   for (const width of [768, 390, 320])
     await capture(page, "mobile-" + role, width);

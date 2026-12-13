@@ -9,6 +9,7 @@ import type { Database } from "../database.types";
 import { connectB2 } from "./b2";
 import { runBucket } from "./management";
 import { listEntries } from "./read";
+import { searchFiles } from "./search";
 
 const name = z
   .string()
@@ -37,7 +38,8 @@ const schemas = {
     limit: z.number().int().min(1).max(20).default(1),
   }),
 };
-type Action = keyof typeof schemas | "operation" | "buckets" | "children";
+type Action =
+  keyof typeof schemas | "operation" | "buckets" | "children" | "search";
 const conflicts = [
   "NAME_CONFLICT",
   "FOLDER_NOT_EMPTY",
@@ -78,14 +80,22 @@ export async function manage(request: Request, action: Action, id?: string) {
       const result = await db.from("audit_events").insert({
         actor_id: actor,
         action,
-        target_type: action.includes("folder") ? "folder" : "bucket",
+        target_type:
+          action === "search"
+            ? "file"
+            : action.includes("folder")
+              ? "folder"
+              : "bucket",
         outcome,
         request_id: rid,
       });
       if (result.error) throw Error("Audit unavailable");
     }
-    if (action === "children" || action === "buckets") {
-      const data = await listEntries(request, id);
+    if (action === "children" || action === "buckets" || action === "search") {
+      const data =
+        action === "search"
+          ? await searchFiles(request)
+          : await listEntries(request, id);
       if (data === null) return invalid();
       if (data === false) return fail(404, "NOT_FOUND");
       await audit("success");

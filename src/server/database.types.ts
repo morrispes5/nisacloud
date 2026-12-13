@@ -390,6 +390,15 @@ export type Database = {
         };
         Returns: Database["public"]["Tables"]["upload_sessions"]["Row"];
       };
+      search_files: {
+        Args: {
+          term: string;
+          scope_in: Json;
+          page_size: number;
+          cursor_in: Json;
+        };
+        Returns: Json;
+      };
       settle_bucket: {
         Args: {
           actor: string;

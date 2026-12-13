@@ -38,11 +38,10 @@
   "files": "Files",
   "used": "Used",
   "remaining": "Remaining",
-  "filter": "Find a bucket",
-  "find": "Search this folder",
+  "filter": "Search buckets or file names",
+  "find": "Search file names in this bucket",
   "grid": "Grid",
   "list": "List",
-  "noMatch": "No matching results.",
   "empty": "This folder is empty.",
   "noBuckets": "No buckets connected yet.",
   "clear": "Clear search",
@@ -101,5 +100,11 @@
   "resumeUpload": "Resume",
   "pauseUpload": "Pause",
   "retryUpload": "Retry",
-  "cancelUpload": "Cancel"
+  "cancelUpload": "Cancel",
+  "searching": "Searching files…",
+  "searchFailed": "Search did not complete. Try again.",
+  "noFileMatch": "No files named \"{term}\".",
+  "results": "Search results",
+  "found": "Showing {number} files",
+  "more": "Load more"
 }
