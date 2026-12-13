@@ -25,6 +25,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { UploadDialog } from "./upload-dialog";
+import { SearchResults } from "./search-results";
 import { Preferences } from "./preferences";
 import { Brand, FileMark } from "./brand";
 import { EntryDialog, type Edit } from "./entry-dialog";
@@ -91,16 +92,14 @@ export function Workspace({
   const active = buckets?.find((b) => b.id === id);
   const admin = user.role === "admin",
     current = path.at(-1);
+  const term = query.trim();
+  // Typing searches stored filenames on the server; folder views stay unfiltered.
+  const searching = !overview && !!term;
   const match = (name: string) =>
-    name.toLowerCase().includes(query.trim().toLowerCase());
+    name.toLowerCase().includes(term.toLowerCase());
   const rows = useMemo(
-    () =>
-      items?.filter(
-        (item) =>
-          item.parent === (current?.id ?? null) &&
-          item.name.toLowerCase().includes(query.trim().toLowerCase()),
-      ) ?? [],
-    [items, current, query],
+    () => items?.filter((item) => item.parent === (current?.id ?? null)) ?? [],
+    [items, current],
   );
   // The v8 table instance is consumed directly and never shared with memoized children.
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -335,6 +334,7 @@ export function Workspace({
                   aria-label={t(active ? "find" : "filter")}
                   placeholder={t(active ? "find" : "filter")}
                   value={query}
+                  maxLength={128}
                   onChange={(e) => search(e.target.value)}
                 />
               </div>
@@ -361,15 +361,39 @@ export function Workspace({
                 {t("refresh")}
               </button>
             </div>
+          ) : searching ? (
+            <>
+              {!active && !!list.length && (
+                <div className="collections">
+                  {list.map((b) => (
+                    <Link key={b.id} href={"/buckets/" + b.id}>
+                      <Database />
+                      <strong>{b.name}</strong>
+                      <p>
+                        {b.required ? t("mandatory") : t("temporary")} ·{" "}
+                        {bytes(total(b.id)!)}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              )}
+              {!active && <h2>{t("files")}</h2>}
+              <SearchResults
+                key={term + "|" + (active?.id ?? "")}
+                term={term}
+                bucketId={active?.id}
+                bytes={bytes}
+                date={date}
+                open={() => search("")}
+              />
+              <button className="action clear" onClick={() => search("")}>
+                {t("clear")}
+              </button>
+            </>
           ) : !(active ? visible.length : list.length) ? (
             <div role="status" className="blank">
               <Database />
-              {query.trim() ? t("noMatch") : t(active ? "empty" : "noBuckets")}
-              {query && (
-                <button className="action" onClick={() => search("")}>
-                  {t("clear")}
-                </button>
-              )}
+              {t(active ? "empty" : "noBuckets")}
             </div>
           ) : !active ? (
             <div className="collections">

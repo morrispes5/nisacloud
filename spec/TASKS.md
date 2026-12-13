@@ -16,7 +16,7 @@
 - [x] P4-01 Uppy 6 signer contract spike against isolated B2 under ADR-10; validate multipart bind, CORS, part lengths, copy preconditions and replay isolation.
 - [x] P4-02 Implement upload reserve/sign/bind/finalize/abort; immutable final promotion, staging cleanup, verify formats/size.
 - [x] P4-03 Duplicate dialog, progress, retry/resume/cancel, invalidation; real fixtures and seed script.
-- [ ] P5-01 Search and file listing pagination, preview/download/share expiry.
+- [ ] P5-01 Search and file listing pagination, preview/download/share expiry. Search slice implemented (see Phase 5 log); preview/download/share pending.
 - [ ] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair.
 - [ ] P5-03 Audit, stats/charts, TanStack Query, Zustand, Redis cache and rate limits.
 - [ ] P6-01 Unit/integration/E2E tests T01–T22, security and responsive QA; record evidence.
@@ -102,3 +102,19 @@ A final read-only check matched exactly three latest objects per bucket to the l
 The original workstation generated the ignored .env.uat-import.sql via node scripts/prepare-b2-import.mjs. The offline import test preserved UUIDs, checked 5 buckets, 16 folders, 15 files and 36 audit events, and rejected a second import. Never run the earlier folder-only SQL. Obtain owner approval for the hosted database. Check physical ownership before import. Preserve private files outside Git. A new clone can continue Phase 5 with local tests.
 
 Local reproduction tools are scripts/uas-fixtures.py (python-docx 1.2.0, openpyxl 3.1.5, Pillow 13 and reportlab 5.1.3) and scripts/upload-uas.mjs (Node 24 with react-server conditions). Do not regenerate over the verified fixtures. Live commands are opt-in and tied to the private journal on the original workstation. Do not rerun live tests without fresh authorization. Repeat a deployed, signed-in browser smoke test in Phase 6. A hosted CORS origin and private Supabase configuration remain outstanding.
+
+## Phase 5 log
+
+### P5-01 search slice · 2026-12-13
+
+Branch `phase5-search`. Implements the graded filename search (UAS task 4, T13) before preview/download/share.
+
+- Migration 00800 adds `search_files(term, scope_in, page_size, cursor_in)`. It runs with invoker rights, so the caller's RLS view and column grants apply. Matching uses `strpos(lower(name), lower(term))`, so `%`, `_` and backslashes are literal. Terms are trimmed and limited to 1–128 characters. Results are ready files in ready buckets, ordered by lowercase name then ID, with keyset cursors and page size 1–100. Each hit returns the file DTO plus its bucket name and folder path. Object keys are never returned. An unknown or hidden bucket scope returns 404.
+- `GET /api/v1/search?q=&bucketId=&limit=&cursor=` follows API_SPEC. An empty term returns an empty list. Cursors are bound to the lowercase term and scope. Each call writes an audit event with action `search` and no search term.
+- UI. The bucket list searchbox searches bucket names locally and file names across the workspace. The bucket searchbox searches file names across that bucket instead of filtering only loaded rows. Requests are debounced 300 ms, paginated with Load more, and show location paths. Opening a hit navigates to its folder.
+- Tests. 3 new unit tests (parameter validation, cursor binding) and 4 new PGlite integration tests (case-insensitive substring, literal `%`, `_` and `\`, bucket scope, nested location path, pagination without overlap, hidden bucket, deleting files, empty and oversize terms, inactive profile, anonymous denial). The Playwright fixture answers the search RPC and the explorer test covers missing, uppercase and workspace searches.
+- Local results in a cloud container with Node 24.22.3 and pnpm 11.25.0: lint, format check, typecheck, `pnpm test` 19 passed, `pnpm test:integration` 15 passed and 2 Supabase-only skipped, `pnpm build` passed. Playwright could not run locally because the browser download host is blocked in this container. Browser and disposable Supabase results come from CI on the pull request.
+- CI on 415795c: [pull request run 49112479517](https://github.com/morrispes5/nisacloud/actions/runs/49112479517) passed lint, format, typecheck, 19 unit tests, 17 integration tests including disposable Supabase, build and 5 Chromium tests. The parallel [push run 49112464549](https://github.com/morrispes5/nisacloud/actions/runs/49112464549) failed before any test because the runner's port 54322 was already in use when Supabase started.
+- Not yet verified against the hosted database or the live B2 workspace. No deployment, live storage call or production write.
+
+Next safe action: after CI and owner review, merge, then implement `POST /files/:id/link` (preview/download, 5 minutes) and admin share (10 minutes) against B2 with signed GET, then P5-02.

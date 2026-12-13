@@ -38,11 +38,10 @@
   "files": "Berkas",
   "used": "Terpakai",
   "remaining": "Tersisa",
-  "filter": "Cari bucket",
-  "find": "Cari di folder ini",
+  "filter": "Cari bucket atau nama berkas",
+  "find": "Cari nama berkas di bucket ini",
   "grid": "Kisi",
   "list": "Daftar",
-  "noMatch": "Tidak ada hasil yang cocok.",
   "empty": "Folder ini kosong.",
   "noBuckets": "Belum ada bucket yang terhubung.",
   "clear": "Hapus pencarian",
@@ -101,5 +100,11 @@
   "resumeUpload": "Lanjutkan",
   "pauseUpload": "Jeda",
   "retryUpload": "Coba lagi",
-  "cancelUpload": "Batalkan"
+  "cancelUpload": "Batalkan",
+  "searching": "Mencari berkas…",
+  "searchFailed": "Pencarian belum berhasil. Coba lagi.",
+  "noFileMatch": "Tidak ada berkas bernama \"{term}\".",
+  "results": "Hasil pencarian",
+  "found": "{number} berkas ditampilkan",
+  "more": "Muat lebih banyak"
 }

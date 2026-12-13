@@ -69,6 +69,31 @@ const fixture = createServer(async (req, res) => {
         displayName: account.role === "admin" ? "Nisa" : "Demo",
       },
     ]);
+  if (path === "/rest/v1/rpc/search_files") {
+    const { term, scope_in } = JSON.parse(body);
+    const needle = String(term).trim().toLowerCase();
+    const entries = files
+      .filter(
+        (f) =>
+          f.name.toLowerCase().includes(needle) &&
+          (!scope_in.bucketId || scope_in.bucketId === f.bucket_id),
+      )
+      .map((f) => ({
+        position: [f.name.toLowerCase(), randomUUID()],
+        item: {
+          id: f.id,
+          name: f.name,
+          bucketId: f.bucket_id,
+          folderId: f.folder_id,
+          sizeBytes: f.size_bytes,
+          mimeType: "application/pdf",
+          createdAt: f.updated_at,
+          updatedAt: f.updated_at,
+          location: { bucketName: "bucket-akademik", path: [] },
+        },
+      }));
+    return send(200, { entries });
+  }
   for (const [name, rows] of Object.entries({ buckets, folders, files })) {
     if (path === "/rest/v1/" + name) {
       res.setHeader(

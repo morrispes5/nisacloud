@@ -698,3 +698,50 @@ dialog.transfers {
   opacity: 0.5;
   cursor: wait;
 }
+
+.results .fileline {
+  grid-template-columns: minmax(0, 1fr) 100px 146px;
+}
+.results .identity > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.results .identity span span,
+.results .identity small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.results .identity small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+}
+.results .more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  font-size: 13px;
+}
+.content > h2 + .browser,
+.content > h2 + .blank {
+  margin-top: 12px;
+}
+.action.clear {
+  margin-top: 16px;
+}
+@media (max-width: 680px) {
+  .results .fileline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.results .identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  text-decoration: none;
+}
