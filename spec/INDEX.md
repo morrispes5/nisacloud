@@ -27,6 +27,7 @@
 | [AGENT_PROMPTS](AGENT_PROMPTS.md) | Agent kickoff and phase prompts |
 | [REFERENCES](REFERENCES.md) | Official technical sources |
 | [REPORT_GUIDE](REPORT_GUIDE.md) | Indonesian academic report outline |
+| [SUBMISSION](SUBMISSION.md) | Phase 7 source ZIP, report mapping and capture checklist |
 
 
 [Phase 2 review](PHASE_2_REVIEW.md)
