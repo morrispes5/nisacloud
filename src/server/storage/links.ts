@@ -6,7 +6,7 @@ import { z } from "zod";
 import { authClient, currentProfile } from "../auth";
 import { settings, appOrigin } from "../config";
 import { sameOrigin, jsonBody } from "../requests";
-import { allowWorkspace } from "../limiter";
+import { allowLink } from "../limiter";
 import type { Database } from "../database.types";
 import { resolveBucket } from "./names";
 import { formats } from "../../lib/upload.ts";
@@ -114,8 +114,7 @@ export async function fileLink(
     const profile = await currentProfile();
     if (!profile) return fail(401, "UNAUTHENTICATED");
     const actor = profile.id;
-    if (!(await allowWorkspace(actor, action === "share")))
-      return fail(429, "RATE_LIMITED");
+    if (!(await allowLink(actor))) return fail(429, "RATE_LIMITED");
     if (!z.uuid().safeParse(id).success) return invalid();
     const raw = await jsonBody(request);
     const input =

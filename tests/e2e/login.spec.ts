@@ -55,6 +55,7 @@ const fixture = createServer(async (req, res) => {
   if (path === "/rest/v1/audit_events" && key === "test-only")
     return send(201, null);
   if (!account) return send(401, { message: "Unauthorized" });
+  if (path === "/rest/v1/audit_events") return send(200, []);
   if (path === "/auth/v1/user")
     return send(200, { id: account.id, email: account.email });
   if (path === "/auth/v1/logout") {
@@ -181,6 +182,30 @@ for (const account of accounts)
         ),
     ).toBeVisible();
     if (!live) await explorer(page, account.role);
+    const auditLink = page
+      .getByRole("complementary")
+      .getByRole("link", { name: "Audit log" });
+    await expect(auditLink).toHaveCount(account.role === "admin" ? 1 : 0);
+    const audit = await page.request.get("/api/v1/audit");
+    expect(audit.status()).toBe(account.role === "admin" ? 200 : 403);
+    expect(audit.headers()["cache-control"]).toBe("private, no-store");
+    if (account.role === "admin") {
+      await auditLink.click();
+      await expect(
+        page.getByRole("heading", { name: "Audit log" }),
+      ).toBeVisible();
+      if (!live) {
+        await expect(page.getByText("No audit entries yet.")).toBeVisible();
+        await capture(page, "audit-admin", 390);
+      }
+      await page.goto("/en/overview");
+    } else {
+      await page.goto("/en/audit");
+      await expect(
+        page.getByRole("heading", { name: "Audit log" }),
+      ).toHaveCount(0);
+      await page.goto("/en/overview");
+    }
     const client = page.request;
     const headers = {
       Origin: "http://127.0.0.1:3147",
