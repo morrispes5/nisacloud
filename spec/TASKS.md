@@ -20,7 +20,7 @@
 - [x] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair. Merged in PR #3 (be5fe05), CI green on main. Live file delete and app-driven temporary bucket delete pending owner approval (see TEST_EVIDENCE).
 - [x] P5-03 Audit, stats/charts, Redis cache and rate limits. Merged in PR #5 (50f1045), CI green on main. TanStack Query and Zustand deferred, see the P5-03 log.
 - [ ] P6-01 Unit/integration/E2E tests T01–T22, security and responsive QA; record evidence.
-- [ ] P6-02 Owner approves production provisioning/deployment; Vercel main auto deploy, final CORS. Repository side prepared (runbook, env check, health, CORS script); provisioning and deploy not started.
+- [ ] P6-02 Owner approved production provisioning and deployment. Supabase Free project created by owner. Hosted migration, Redis, Vercel release and final CORS pending.
 - [ ] P6-03 Live smoke from other device, provider console proof, verify free usage.
 - [ ] P7-01 Capture actual screenshots for five UAS points, complete Indonesian report and source ZIP.
 - [ ] P7-02 Verify no secrets, link and demo credentials delivered privately; Mentari submission by owner.
@@ -186,3 +186,9 @@ Branch `phase6-prep`. Order changed with the owner's architect: deployment (UAS 
 - CI on b6be3ed: [pull request run 49119448482](https://github.com/morrispes5/nisacloud/actions/runs/49119448482) and [push run 49119445248](https://github.com/morrispes5/nisacloud/actions/runs/49119445248) passed lint, format, typecheck, 43 unit tests, 17 integration tests, build and 5 Chromium tests. Merged to main as 4a644fd (PR #4). [Push run 49119774725](https://github.com/morrispes5/nisacloud/actions/runs/49119774725) on main passed.
 
 Next safe action: the owner approves provisioning and supplies the items in the runbook's "What the owner provides" table. Then follow the runbook order. Update 2026-12-13: the owner created the Supabase project himself and P5-03 was finished before deployment.
+
+### Rollout preflight · 2026-12-13
+
+The owner approved Phase 6 on a free plan and all four B2 production feature flags. The only approved live bucket deletion is the isolated empty demo bucket. Stop if a provider asks for a payment method. [CI at `92142bb`](https://github.com/morrispes5/nisacloud/actions/runs/49123610619) passed. Laptop fast-forwarded, installed the frozen lockfile and passed all 52 local unit tests. The ignored import ran in disposable PGlite with the eight current migrations and produced five buckets, 16 folders, 15 records and 220,002 used bytes.
+
+The owner showed the new Supabase Free project in Singapore. Supabase CLI 2.119.0 has no authenticated session, and Computer Use failed to start in the Windows sandbox. The workstation holds ignored credential templates and generated demo seed credentials. The owner will supply scoped project access locally. The Vercel connector did not show a NisaCloud project in the connected scope. No live migrations, imports, CORS changes or deployment were performed. T19 remains open.
