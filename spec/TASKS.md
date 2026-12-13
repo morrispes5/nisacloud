@@ -25,6 +25,7 @@
 - [x] P6-02 Production deploy, Supabase, Upstash Free, and verified CORS for the five private B2 buckets.
 - [x] P6-03 Public health and independent network probe, signed-in Chromium workflow, provider checks, and free-plan verification.
 - [ ] P7-01 Capture actual screenshots for five UAS points, complete Indonesian report and source ZIP.
+  - 2026-12-14: Source archive tooling and the [submission kit](SUBMISSION.md) added (`pnpm package:source`, report-to-weight map, capture checklist). The Indonesian report draft is kept outside the public repo. Remaining: owner captures and final PDF.
 - [ ] P7-02 Verify no secrets, link and demo credentials delivered privately; Mentari submission by owner.
 
 For each completed item, append the date, commit, commands, outcomes, evidence path, and blockers.
