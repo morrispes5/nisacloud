@@ -29,6 +29,19 @@ Seven authentic captures exist on the original workstation ([list](TEST_EVIDENCE
 
 Never generate, edit or stage a capture. A missing capture stays marked as missing in the report.
 
+## Secret check
+
+`pnpm secrets:scan` checks every tracked text file for credential shapes: Supabase secret keys, JWTs, private key blocks, AWS-style access keys, signed S3 URLs, database URLs with a remote password, and filled `SECRET`, `TOKEN`, `PASSWORD` or `APPLICATION_KEY` assignments. It prints the file, line and rule, never the value. CI runs it on every push, and `pnpm package:source` refuses to build the ZIP when it finds anything. A one-off scan of every line added in the 37 commits reachable on 2026-12-14 found nothing. The scan cannot recognize a bare B2 or Upstash key that has no assignment around it, so still read the diff before each push.
+
+## Before you submit
+
+1. Run `pnpm secrets:scan` and `pnpm package:source` on a clean `main`.
+2. Unzip the archive once. Confirm `.env.example` is the only env file and that `docs/`, `node_modules/` and `.next/` are absent.
+3. Fill the report cover, insert the real captures, delete the author note and export the PDF.
+4. Open the public URL once more and confirm the landing loads.
+5. Upload the ZIP and the PDF to Mentari.
+6. Send the Demo account to the lecturer privately.
+
 ## Private items
 
 Send the Demo account to the lecturer privately, outside the report and the repository. Never share the Admin account. The public URL is <https://nisacloud.vercel.app>.
