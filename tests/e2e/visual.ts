@@ -68,6 +68,29 @@ export async function explorer(page: Page, role: string) {
   }
   await page.goto("/id/buckets/1");
   await expect(page.getByText("KRS.docx", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Detail KRS.docx" }).click();
+  const info = page.getByRole("dialog");
+  await expect(info.getByRole("button", { name: "Unduh" })).toBeVisible();
+  await expect(info.getByRole("button", { name: "Pratinjau" })).toHaveCount(0);
+  await expect(
+    info.getByText("Berkas DOCX dan XLSX hanya bisa diunduh."),
+  ).toBeVisible();
+  await expect(
+    info.getByRole("button", { name: "Bagikan tautan" }),
+  ).toHaveCount(role === "admin" ? 1 : 0);
+  await info.getByRole("button", { name: "Unduh" }).click();
+  await expect(info.getByRole("alert")).toHaveText(
+    "Akses berkas belum diaktifkan di server ini.",
+  );
+  if (role === "admin") {
+    await info.getByRole("button", { name: "Bagikan tautan" }).click();
+    const create = info.getByRole("button", { name: "Buat tautan" });
+    await expect(create).toBeDisabled();
+    await info.getByRole("checkbox").check();
+    await expect(create).toBeEnabled();
+  }
+  await capture(page, "file-actions-" + role, 390);
+  await page.keyboard.press("Escape");
   await capture(page, "explorer-" + role, 1440);
   if (role === "admin") {
     let puts = 0;

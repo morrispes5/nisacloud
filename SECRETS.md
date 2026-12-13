@@ -32,3 +32,7 @@ Verify presence by name. Never echo values, request them in chat, place them on 
 ## Phase 4 upload settings
 
 B2_ENABLE_UPLOAD defaults to false. The server also requires B2_REGION (eu-central-003 for the approved account) plus the existing application key pair. Keep bucket management and deletion flags off. Enable uploads only in an approved environment with matching private bindings, trusted origin, complete migrations and CORS. Keep the ignored .env.uat-files directory, .env.uat-sessions.json, .env.b2-pg and .env.uat-import.sql out of Git. The original workstation holds these files. GitHub Actions secrets do not automatically configure development sessions or hosting.
+
+## Phase 5 file link settings
+
+B2_ENABLE_READ defaults to false. When true, the server signs GetObject URLs for ready files with the same B2_REGION and application key pair: 5 minutes for preview and download, 10 minutes for an admin share. The key needs read access to the private buckets. Responses override Content-Type, Content-Disposition and Cache-Control, which a live B2 check must confirm before the demo. Signed URLs are bearer credentials. Never log, cache, paste or store them.

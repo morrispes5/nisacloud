@@ -106,5 +106,19 @@
   "noFileMatch": "No files named \"{term}\".",
   "results": "Search results",
   "found": "Showing {number} files",
-  "more": "Load more"
+  "more": "Load more",
+  "preview": "Preview",
+  "download": "Download",
+  "share": "Share link",
+  "downloadOnly": "DOCX and XLSX files can only be downloaded.",
+  "shareWarning": "Anyone holding this link can download the file until it expires in 10 minutes. The link cannot be revoked early.",
+  "shareAgree": "I understand and still want to create the link",
+  "shareCreate": "Create link",
+  "shareReady": "Temporary link",
+  "expires": "Valid until {time}",
+  "copy": "Copy link",
+  "copied": "Link copied",
+  "preparing": "Preparing link…",
+  "linkDisabled": "File access is not enabled on this server yet.",
+  "linkFailed": "The link could not be created. Try again."
 }
