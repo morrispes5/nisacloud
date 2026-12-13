@@ -16,7 +16,7 @@
 - [x] P4-01 Uppy 6 signer contract spike against isolated B2 under ADR-10; validate multipart bind, CORS, part lengths, copy preconditions and replay isolation.
 - [x] P4-02 Implement upload reserve/sign/bind/finalize/abort; immutable final promotion, staging cleanup, verify formats/size.
 - [x] P4-03 Duplicate dialog, progress, retry/resume/cancel, invalidation; real fixtures and seed script.
-- [ ] P5-01 Search and file listing pagination, preview/download/share expiry. Search slice implemented (see Phase 5 log); preview/download/share pending.
+- [ ] P5-01 Search and file listing pagination, preview/download/share expiry. Search slice merged in PR #1 (066b560). Preview/download/share link slice implemented on `phase5-links` (see Phase 5 log); live B2 verification pending.
 - [ ] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair.
 - [ ] P5-03 Audit, stats/charts, TanStack Query, Zustand, Redis cache and rate limits.
 - [ ] P6-01 Unit/integration/E2E tests T01–T22, security and responsive QA; record evidence.
@@ -117,4 +117,20 @@ Branch `phase5-search`. Implements the graded filename search (UAS task 4, T13) 
 - CI on 415795c: [pull request run 49112479517](https://github.com/morrispes5/nisacloud/actions/runs/49112479517) passed lint, format, typecheck, 19 unit tests, 17 integration tests including disposable Supabase, build and 5 Chromium tests. The parallel [push run 49112464549](https://github.com/morrispes5/nisacloud/actions/runs/49112464549) failed before any test because the runner's port 54322 was already in use when Supabase started.
 - Not yet verified against the hosted database or the live B2 workspace. No deployment, live storage call or production write.
 
-Next safe action: after CI and owner review, merge, then implement `POST /files/:id/link` (preview/download, 5 minutes) and admin share (10 minutes) against B2 with signed GET, then P5-02.
+Merged to main as 066b560 (PR #1) on owner approval. [Push run 49113433979](https://github.com/morrispes5/nisacloud/actions/runs/49113433979) on main passed.
+
+### P5-01 preview, download and share slice · 2026-12-13
+
+Branch `phase5-links`. Implements FR-08, FR-10 and AC11 (T16) at application level.
+
+- `POST /api/v1/files/:id/link` with `{purpose: "preview" | "download"}` for admin and demo, and `POST /api/v1/files/:id/share` with an empty body for admin only. Both check same origin, an active profile, the workspace rate limit and a strict body. Demo share is denied and audited. RLS on the caller's own client decides visibility first, so hidden or missing files return 404. The server then reads the ready file and ready bucket and resolves the B2 bucket name through ADR-11 metadata. Clients never send keys or bucket names.
+- `signRead` presigns `GetObject` on the final `objects/` key only, with `response-content-type` from the MIME allowlist, an RFC 6266 `response-content-disposition` (inline for PDF/JPG preview, attachment for download and share) and `response-cache-control: private, no-store`. Expiry is 300 seconds for preview and download and 600 seconds for share. DOCX/XLSX preview is rejected with 400.
+- New flag `B2_ENABLE_READ` (default false, documented in SECRETS.md and `.env.example`). When off, both endpoints return 503 `STORAGE_DISABLED`.
+- Audit rows use actions `file_link` and `file_share`, target type `file`, the file ID and `{purpose}`. They never contain the signed URL.
+- UI. The file details dialog shows Preview (PDF/JPG only, opens a new tab), Download, and for admin a Share link flow that requires acknowledging that anyone holding the link can download it until it expires in 10 minutes. The link and its expiry show in a read-only field with Copy. The link is dropped from the page when the dialog closes.
+- Tests. 6 new unit tests: disposition encoding, signed URL expiry and response parameters, final-key and MIME guards, read flag, demo/admin role matrix, CSRF, anonymous, malformed bodies, hidden file, unrelated bucket name, disabled storage and audit without URL. The explorer Playwright test checks the dialog for both roles with storage disabled.
+- Local results (Node 24.22.3, pnpm 11.25.0): lint, format check, typecheck, `pnpm test` 25 passed, `pnpm test:integration` 15 passed and 2 Supabase-only skipped, `pnpm build` passed with both routes. Playwright did not run locally because the browser download host is blocked in this container.
+- CI on ce62dd4: [pull request run 49115972815](https://github.com/morrispes5/nisacloud/actions/runs/49115972815) and [push run 49115957636](https://github.com/morrispes5/nisacloud/actions/runs/49115957636) passed lint, format, typecheck, 25 unit tests, 17 integration tests including disposable Supabase, build and 5 Chromium tests, including the new file dialog checks for both roles. PR #2.
+- Not verified live: whether B2's S3 API honours the three response override parameters, PDF preview behaviour in the browser with the real header, and that an expired URL is refused (T16 needs this). No live storage call, deployment or production write.
+
+Next safe action: after CI and owner review, merge. Then, with owner approval, run one live check on an approved environment with `B2_ENABLE_READ=true` against one synthetic file (preview, download, share, and the same URL after expiry). Then P5-02.

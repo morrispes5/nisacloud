@@ -106,5 +106,19 @@
   "noFileMatch": "Tidak ada berkas bernama \"{term}\".",
   "results": "Hasil pencarian",
   "found": "{number} berkas ditampilkan",
-  "more": "Muat lebih banyak"
+  "more": "Muat lebih banyak",
+  "preview": "Pratinjau",
+  "download": "Unduh",
+  "share": "Bagikan tautan",
+  "downloadOnly": "Berkas DOCX dan XLSX hanya bisa diunduh.",
+  "shareWarning": "Siapa pun yang memegang tautan ini bisa mengunduh berkas sampai tautannya kedaluwarsa dalam 10 menit. Tautan tidak bisa dicabut lebih awal.",
+  "shareAgree": "Saya paham dan tetap ingin membuat tautan",
+  "shareCreate": "Buat tautan",
+  "shareReady": "Tautan sementara",
+  "expires": "Berlaku sampai {time}",
+  "copy": "Salin tautan",
+  "copied": "Tautan tersalin",
+  "preparing": "Menyiapkan tautan…",
+  "linkDisabled": "Akses berkas belum diaktifkan di server ini.",
+  "linkFailed": "Tautan belum berhasil dibuat. Coba lagi."
 }

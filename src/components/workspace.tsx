@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { UploadDialog } from "./upload-dialog";
 import { SearchResults } from "./search-results";
+import { FileActions } from "./file-actions";
 import { Preferences } from "./preferences";
 import { Brand, FileMark } from "./brand";
 import { EntryDialog, type Edit } from "./entry-dialog";
@@ -59,11 +60,13 @@ export function Workspace({
   const [query, search] = useState(""),
     [grid, setGrid] = useState(false),
     [sorting, sort] = useState<SortingState>([{ id: "name", desc: false }]);
-  const [modal, setModal] = useState<{ title: string; entry?: Entry }>({
-    title: "",
-  });
+  const [modal, setModal] = useState<{
+    title: string;
+    entry?: Entry;
+    opened: number;
+  }>({ title: "", opened: 0 });
   function show(title: string, entry?: Entry) {
-    setModal({ title, entry });
+    setModal((m) => ({ title, entry, opened: m.opened + 1 }));
     dialog.current?.showModal();
   }
   const [edit, setEdit] = useState<Edit | null>(null);
@@ -470,7 +473,13 @@ export function Workspace({
           )}
         </main>
       </div>
-      <dialog ref={dialog} className="info" aria-labelledby="modalTitle">
+      <dialog
+        ref={dialog}
+        className="info"
+        aria-labelledby="modalTitle"
+        // Drop any temporary link from the page once the dialog closes.
+        onClose={() => setModal((m) => ({ ...m, entry: undefined }))}
+      >
         <h2 id="modalTitle">{modal.title}</h2>
         <p>
           {modal.entry
@@ -478,6 +487,14 @@ export function Workspace({
               (modal.entry.size === null ? "" : " · " + bytes(modal.entry.size))
             : t("future")}
         </p>
+        {modal.entry && modal.entry.size !== null && (
+          <FileActions
+            key={modal.opened}
+            id={modal.entry.id}
+            name={modal.entry.name}
+            admin={admin}
+          />
+        )}
         {admin && modal.entry?.size === null && (
           <button
             className="action destructive"

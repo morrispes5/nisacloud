@@ -745,3 +745,41 @@ dialog.transfers {
   min-height: 44px;
   text-decoration: none;
 }
+
+.file-actions .tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+}
+.file-actions .tools button,
+.file-actions .share button {
+  margin-top: 16px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.file-actions svg {
+  width: 16px;
+  height: 16px;
+}
+.file-actions .share {
+  margin-top: 18px;
+  display: grid;
+  gap: 8px;
+}
+.file-actions .share label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.file-actions .share input[type="checkbox"] {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+}
+.file-actions [role="alert"],
+.file-actions [role="status"] {
+  margin-top: 12px;
+}
