@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { it, expect } from "vitest";
+import { auditAfter } from "../../src/lib/audit-cursor";
 const env = process.env;
 const local = env.NISA_LOCAL_SUPABASE === "1";
 const options = { auth: { autoRefreshToken: false, persistSession: false } };
@@ -134,6 +135,66 @@ it.skipIf(!local || env.GITHUB_ACTIONS !== "true")(
         .select("reserved_bytes")
         .single();
       expect(reset.data?.reserved_bytes).toBe(0);
+    }
+  },
+  15000,
+);
+
+// Audit keyset pagination through real PostgREST and RLS: admin pages, demo sees nothing.
+it.skipIf(!local || env.GITHUB_ACTIONS !== "true")(
+  "pages audit events by keyset for admin only",
+  async () => {
+    const url = env.NEXT_PUBLIC_SUPABASE_URL!;
+    if (!/^http:\/\/(127\.0\.0\.1|localhost):54321$/.test(url))
+      throw Error("Local Supabase only");
+    const service = createClient(url, env.SUPABASE_SECRET_KEY!, options);
+    const at = "2026-12-13T10:00:00.123456+00:00";
+    const ids = [1, 2, 3].map((n) => n + "0000000-0000-4000-8000-0000000000c1");
+    const inserted = await service.from("audit_events").insert(
+      ids.map((id) => ({
+        id,
+        action: "ci_keyset",
+        target_type: "file",
+        outcome: "success",
+        request_id: crypto.randomUUID(),
+        created_at: at,
+      })),
+    );
+    expect(inserted.error).toBeNull();
+    for (const role of ["admin", "demo"]) {
+      const db = createClient(
+        url,
+        env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+        options,
+      );
+      const signIn = await db.auth.signInWithPassword({
+        email: env["SEED_" + role.toUpperCase() + "_EMAIL"]!,
+        password: env["SEED_" + role.toUpperCase() + "_PASSWORD"]!,
+      });
+      expect(signIn.error).toBeNull();
+      const page = (after?: [string, string]) => {
+        let q = db
+          .from("audit_events")
+          .select("id,created_at")
+          .eq("action", "ci_keyset")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .limit(2);
+        if (after) q = q.or(auditAfter(...after));
+        return q;
+      };
+      const first = await page();
+      expect(first.error).toBeNull();
+      if (role === "demo") {
+        expect(first.data).toEqual([]);
+      } else {
+        expect(first.data!.map((r) => r.id)).toEqual(ids.slice(0, 2));
+        const last = first.data![1];
+        const second = await page([last.created_at, last.id]);
+        expect(second.error).toBeNull();
+        expect(second.data!.map((r) => r.id)).toEqual([ids[2]]);
+      }
+      await db.auth.signOut({ scope: "local" });
     }
   },
   15000,

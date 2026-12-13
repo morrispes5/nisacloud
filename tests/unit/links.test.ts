@@ -16,6 +16,7 @@ vi.mock("../../src/server/auth", () => ({
 }));
 vi.mock("../../src/server/limiter", () => ({
   allowWorkspace: async () => true,
+  allowLink: async () => true,
 }));
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({

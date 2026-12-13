@@ -25,8 +25,18 @@ export async function allowLogin(request: Request, email: string) {
   ] as const;
   return limitKeys(keys, "login");
 }
+// Writes fail closed; authenticated reads fall back to the database when the limiter is down (T17).
 export async function allowWorkspace(actor: string, write: boolean) {
-  return limitKeys([[actor, write ? 20 : 120]], write ? "write" : "read");
+  if (write) return limitKeys([[actor, 20]], "write");
+  try {
+    return await limitKeys([[actor, 120]], "read");
+  } catch {
+    return true;
+  }
+}
+// Preview, download and share link generation: 30 per minute per actor, fail closed.
+export function allowLink(actor: string) {
+  return limitKeys([["link:" + actor, 30]], "link");
 }
 async function limitKeys(
   keys: ReadonlyArray<readonly [string, number]>,

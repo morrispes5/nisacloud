@@ -18,7 +18,7 @@
 - [x] P4-03 Duplicate dialog, progress, retry/resume/cancel, invalidation; real fixtures and seed script.
 - [x] P5-01 Search and file listing pagination, preview/download/share expiry. Search merged in PR #1 (066b560), links merged in PR #2 (bcbcdbe), CI green on main for both. Live B2 check of the links (T16 expiry, response headers) still pending owner approval.
 - [x] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair. Merged in PR #3 (be5fe05), CI green on main. Live file delete and app-driven temporary bucket delete pending owner approval (see TEST_EVIDENCE).
-- [ ] P5-03 Audit, stats/charts, TanStack Query, Zustand, Redis cache and rate limits.
+- [x] P5-03 Audit, stats/charts, Redis cache and rate limits (branch `phase5-insights`). TanStack Query and Zustand deferred, see the P5-03 log.
 - [ ] P6-01 Unit/integration/E2E tests T01–T22, security and responsive QA; record evidence.
 - [ ] P6-02 Owner approves production provisioning/deployment; Vercel main auto deploy, final CORS. Repository side prepared (runbook, env check, health, CORS script); provisioning and deploy not started.
 - [ ] P6-03 Live smoke from other device, provider console proof, verify free usage.
@@ -152,7 +152,20 @@ Branch `phase5-delete`. Implements FR-12 file deletion and closes the applicatio
 
 Merged to main as be5fe05 (PR #3). [Push run 49118622110](https://github.com/morrispes5/nisacloud/actions/runs/49118622110) on main passed. `B2_ENABLE_DELETE` stays off.
 
-Next safe action: P5-03 (audit view, stats and charts, TanStack Query, Zustand, cache and rate limits). Open live checks are listed in [TEST_EVIDENCE](TEST_EVIDENCE.md#open-live-checks).
+Next safe action after P5-02 was P5-03, logged below. Open live checks are listed in [TEST_EVIDENCE](TEST_EVIDENCE.md#open-live-checks).
+
+### P5-03 stats, audit, cache and rate limits · 2026-12-13
+
+Branch `phase5-insights`. Mock and local only: no Upstash, Supabase project or B2 call.
+
+- `GET /api/v1/stats` (admin and demo, `private, no-store`): ready buckets, folders, ready files and bytes per bucket and per type (PDF, DOCX, XLSX, JPG), plus the quota row. Counts are paged (1,000 rows, 20 pages, `truncated` flag beyond that).
+- Redis cache per CACHE_STRATEGY: key `nisacloud:<env>:v1:stats:<role>:<actor>:<revision>`, TTL 60 s. The quota revision is read from the database first, so any write that bumps `workspace_quota.revision` (uploads, deletes, bucket and folder changes) misses the cache. Missing Upstash, a Redis error or a malformed entry falls back to the database. The cache stores aggregates only.
+- Overview: metrics now come from the stats API (used, free after reservations and cleanup), with a per-bucket and per-type breakdown drawn with `<meter>` bars. If stats fail, the page falls back to the bounded workspace read.
+- `GET /api/v1/audit` (admin only, 403 for demo): newest first, keyset cursor on `(created_at, id)` matching the `audit_page` index, `limit` 1–100, `action` and `outcome` filters, strict query parsing. Details are reduced to an allowlist (`purpose`), so signed URLs or other values never leave the server. Admin `/audit` page with outcome chips and an "Older" link; rail link for admins only.
+- Rate limits: link generation (preview, download, share) moved to its own 30/min per actor window, fail closed. Authenticated reads now fall back when the limiter is unavailable (T17); login, writes, signing and links stay fail closed (503).
+- Deferred: TanStack Query and Zustand. Both would be new dependencies and a client data-layer refactor with no exam weight; server components and `router.refresh()` already cover refresh after mutations. Recharts not added; CSS bars instead.
+
+Tests: `tests/unit/insights.test.ts` (7: aggregation, cache hit, revision miss, Redis down and malformed, stats endpoint 401/200/429, audit parsing, redaction, admin-only keyset paging), `tests/unit/limiter.test.ts` (2: read fallback and fail-closed scopes, separate link window), `tests/integration/supabase.test.ts` "pages audit events by keyset for admin only" (CI local Supabase), e2e audit link, API status and empty audit page in `tests/e2e/login.spec.ts`. Local: lint, format, typecheck, 52 unit, integration 15 passed + 3 skipped (local Supabase only), build.
 
 ## Phase 6 log
 
@@ -168,4 +181,4 @@ Branch `phase6-prep`. Order changed with the owner's architect: deployment (UAS 
 - Tests: 6 new unit tests (`deploy-env.test.ts`, `health.test.ts`).
 - CI on b6be3ed: [pull request run 49119448482](https://github.com/morrispes5/nisacloud/actions/runs/49119448482) and [push run 49119445248](https://github.com/morrispes5/nisacloud/actions/runs/49119445248) passed lint, format, typecheck, 43 unit tests, 17 integration tests, build and 5 Chromium tests. Merged to main as 4a644fd (PR #4). [Push run 49119774725](https://github.com/morrispes5/nisacloud/actions/runs/49119774725) on main passed.
 
-Next safe action: the owner approves provisioning and supplies the items in the runbook's "What the owner provides" table. Then follow the runbook order. P5-03 after deployment.
+Next safe action: the owner approves provisioning and supplies the items in the runbook's "What the owner provides" table. Then follow the runbook order. Update 2026-12-13: the owner created the Supabase project himself and P5-03 was finished before deployment.
