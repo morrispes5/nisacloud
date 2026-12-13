@@ -16,7 +16,7 @@
 - [x] P4-01 Uppy 6 signer contract spike against isolated B2 under ADR-10; validate multipart bind, CORS, part lengths, copy preconditions and replay isolation.
 - [x] P4-02 Implement upload reserve/sign/bind/finalize/abort; immutable final promotion, staging cleanup, verify formats/size.
 - [x] P4-03 Duplicate dialog, progress, retry/resume/cancel, invalidation; real fixtures and seed script.
-- [ ] P5-01 Search and file listing pagination, preview/download/share expiry. Search slice merged in PR #1 (066b560). Preview/download/share link slice implemented on `phase5-links` (see Phase 5 log); live B2 verification pending.
+- [x] P5-01 Search and file listing pagination, preview/download/share expiry. Search merged in PR #1 (066b560), links merged in PR #2 (bcbcdbe), CI green on main for both. Live B2 check of the links (T16 expiry, response headers) still pending owner approval.
 - [ ] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair.
 - [ ] P5-03 Audit, stats/charts, TanStack Query, Zustand, Redis cache and rate limits.
 - [ ] P6-01 Unit/integration/E2E tests T01–T22, security and responsive QA; record evidence.
@@ -133,4 +133,6 @@ Branch `phase5-links`. Implements FR-08, FR-10 and AC11 (T16) at application lev
 - CI on ce62dd4: [pull request run 49115972815](https://github.com/morrispes5/nisacloud/actions/runs/49115972815) and [push run 49115957636](https://github.com/morrispes5/nisacloud/actions/runs/49115957636) passed lint, format, typecheck, 25 unit tests, 17 integration tests including disposable Supabase, build and 5 Chromium tests, including the new file dialog checks for both roles. PR #2.
 - Not verified live: whether B2's S3 API honours the three response override parameters, PDF preview behaviour in the browser with the real header, and that an expired URL is refused (T16 needs this). No live storage call, deployment or production write.
 
-Next safe action: after CI and owner review, merge. Then, with owner approval, run one live check on an approved environment with `B2_ENABLE_READ=true` against one synthetic file (preview, download, share, and the same URL after expiry). Then P5-02.
+Merged to main as bcbcdbe (PR #2) on owner approval. [Push run 49116906398](https://github.com/morrispes5/nisacloud/actions/runs/49116906398) on main passed. `B2_ENABLE_READ` stays off.
+
+Next safe action: P5-02 (file delete, temporary bucket flow, reconciliation dry-run). Separately, with owner approval, run one live check on an approved environment with `B2_ENABLE_READ=true` against one synthetic file (preview, download, share, and the same URL after expiry). Then P5-02.
