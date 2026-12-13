@@ -3,6 +3,8 @@
 # Implementation backlog
 
 **Current handoff, 2026-12-13.** NisaCloud is deployed publicly and passed the hosted MVP smoke. Use the [Phase 6 log](#phase-6-log) and [evidence register](TEST_EVIDENCE.md) for the Phase 7 report.
+**Phase 6 credential handoff, 2026-12-13 (e97c0be).** Matched three Supabase and two Upstash settings against local production configuration. GitHub accepted all five writes and returned eight repository secret names with timestamps, including the three unchanged B2 entries. Verified metadata only. No workflow changes or production tests with Actions secrets. Next, prepare the Phase 7 report and exclude private files from the archive.
+
 - [x] P0-01 Read source exam and all locked decisions; verify installed toolchain and official docs; record exact versions.
 - [x] P0-02 Record the owner's decision on the dedicated R2 account, payment methods, and lecturer demo.
 - [x] P1-01 Scaffold Next.js, pnpm, TS strict, ESLint/Prettier; scripts, CI, .gitignore.

@@ -2,6 +2,8 @@
 
 The public repo contains names and templates only. B2_ACCOUNT_ID, B2_APPLICATION_KEY_ID and B2_APPLICATION_KEY are configured in GitHub Actions Secrets and the original workstation's ignored .env.local. Never use these in routine CI. The [CI workflow](.github/workflows/ci.yml) uses disposable credentials and needs no production secrets. Keep it that way, including for pull requests.
 
+GitHub Actions also holds NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. All eight repository secret names were verified on 2026-12-13. Exclude management tokens, database connection strings and seed logins. Rotate values separately in Vercel and GitHub when needed.
+
 ## Where to configure a value
 
 | Consumer | Configuration |

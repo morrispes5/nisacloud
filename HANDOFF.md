@@ -12,6 +12,8 @@
 
 **Hosted services.** Supabase Free has all eight migrations, the Admin and Demo accounts, and the imported metadata. Upstash Redis Free and Vercel functions run in Singapore. Vercel's 14 runtime variables are scoped to Production. The owner can view the two account credentials on the original workstation in the ignored `.env.hosted`. Local evidence is in `.env.phase6-evidence`.
 
+**GitHub Actions, 2026-12-13.** At e97c0be, GitHub confirmed eight repository secret names for B2, Supabase and Upstash. See the [inventory](SECRETS.md). CI still uses disposable services. Vercel manages production separately. Continue with the Phase 7 report and source archive without copying credentials into agent sessions.
+
 **Switching accounts.** A clean clone can run the fixture tests. GitHub Actions secrets do not populate local or cloud agent sessions. The binding manifest and SQL import remain private on the original workstation. See [SECRETS.md](SECRETS.md). If bindings are absent, continue offline and arrange a private transfer before any database import. Never recreate the buckets to replace a missing manifest.
 
 Phase 3 live checkpoint. The dedicated Backblaze B2 account has five verified private buckets. ADR-11 allows a common suffix on physical names only. The original workstation holds the private database bindings. Do not recreate them. **T03 completed under ADR-11. The owner declined skipping this gate. See the Phase 4 row below.** Check `git status --short --branch` and `git log -5 --oneline` first. A fresh clone should use the current main, not a hard reset to this hash. Never discard a local working tree. Only committed and pushed changes follow the next account. A different account needs its own write authorization.
