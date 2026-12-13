@@ -64,6 +64,13 @@ async function limitKeys(
     (result) => result.success && result.reason !== "timeout",
   );
 }
+export async function allowHealth(request: Request) {
+  const ip = process.env.VERCEL
+    ? (request.headers.get("x-vercel-forwarded-for") ?? "unknown")
+    : "local";
+  const key = createHash("sha256").update(ip).digest("hex");
+  return limitKeys([[key, 30]], "health");
+}
 export function allowSign(actor: string) {
   return limitKeys([["sign:" + actor, 120]], "sign");
 }

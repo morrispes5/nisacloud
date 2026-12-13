@@ -1,8 +1,15 @@
 import { createClient } from "@supabase/supabase-js";
 const env = process.env;
 const url = new URL(env.NEXT_PUBLIC_SUPABASE_URL);
-if (!["localhost", "127.0.0.1"].includes(url.hostname))
-  throw Error("Seeding requires a local Supabase instance");
+// A hosted project needs an explicit, matching opt-in so a stray env file cannot seed it.
+const local = ["localhost", "127.0.0.1"].includes(url.hostname);
+if (
+  !local &&
+  !(url.protocol === "https:" && env.SEED_REMOTE_HOST === url.hostname)
+)
+  throw Error(
+    "Seeding requires a local Supabase instance, or SEED_REMOTE_HOST set to the hosted project's hostname",
+  );
 const db = createClient(url.origin, env.SUPABASE_SECRET_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
@@ -44,5 +51,5 @@ for (const account of accounts) {
       { onConflict: "id", ignoreDuplicates: true },
     );
   if (result.error) throw result.error;
-  console.log("Local profile ready", role);
+  console.log((local ? "Local" : "Hosted") + " profile ready", role);
 }
