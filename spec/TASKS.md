@@ -8,7 +8,7 @@
 - [x] P1-03 Supabase SSR login/logout, role guards, disable signup, seed users; CSRF.
 - [x] P2-01 Brand assets, semantic tokens, Geist, shadcn, locale/theme, landing/login/app shell.
 - [x] P2-02 Responsive bucket explorer, dialogs, grid/list, loading/error/empty states.
-- [ ] P3-01 Evaluate Backblaze B2 first under ADR-10. Cancel if any payment method is required. Verify managed bucket creation, listing, deletion, CORS, and recovery before accepting the provider.
+- [x] P3-01 Evaluate Backblaze B2 first under ADR-10. Cancel if any payment method is required. Verify managed bucket creation, listing, deletion, CORS, and recovery before accepting the provider.
 - [x] P3-02 Folder create/list/empty delete, breadcrumbs, parent integrity.
 - [x] P3-03 Quota reservation, idempotency and operation journal integration.
 - [ ] P4-01 Uppy 6 signer contract spike against isolated R2; validate multipart bind, CORS, part lengths, copy preconditions and replay isolation.
@@ -75,3 +75,5 @@ The owner subsequently authorized a dedicated B2 application key, local and GitH
 Created 16 folder rows through manage_entry locally. No production Supabase writes. Verified node scripts/prepare-b2-import.mjs against a new in-memory PostgreSQL database (5 buckets, 16 folders, 21 audit events, replay rejected). The private .env.b2-import.sql already exists on the original workstation. The generator refuses to overwrite it. The checked-in fingerprint binds the original five identities. A new machine requires private access to the verified manifest, not new physical resources. The namespace and bindings are not in the public repository. CI must use fixtures only.
 
 Local validation: pnpm test (9 passed), pnpm test:integration (10 passed, 2 CI-only skipped), pnpm typecheck. Signed URLs, billing changes, public access and deployment were not enabled.
+
+**Phase 3 management gate verified on 2026-12-13 with ADR-11.** At 7eabb56, [GitHub Actions run 49101223005](https://github.com/morrispes5/nisacloud/actions/runs/49101223005) passed 9 unit, 12 integration and 5 Chromium tests, plus lint, format, typecheck and build. Separately, the owner approved exactly one empty temporary bucket lifecycle. Created a fresh private bucket-demo-uas-nc-<random>, repeated ensure with the original owner marker and recovered the same ID, verified no versions or unfinished uploads, matched the physical ID, and removed only that bucket. A subsequent authenticated list confirmed exactly five original private IDs remained. No standing deletion permission. The local binding manifest and DB journal are separate from production Supabase. The Phase 4 signing, upload, copy, replay and version cleanup checks are still pending. No permission for new live writes or deployment is implied.
