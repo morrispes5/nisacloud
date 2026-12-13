@@ -78,6 +78,9 @@ export async function explorer(page: Page, role: string) {
   await expect(
     info.getByRole("button", { name: "Bagikan tautan" }),
   ).toHaveCount(role === "admin" ? 1 : 0);
+  await expect(info.getByRole("button", { name: "Hapus berkas" })).toHaveCount(
+    role === "admin" ? 1 : 0,
+  );
   await info.getByRole("button", { name: "Unduh" }).click();
   await expect(info.getByRole("alert")).toHaveText(
     "Akses berkas belum diaktifkan di server ini.",
@@ -88,6 +91,15 @@ export async function explorer(page: Page, role: string) {
     await expect(create).toBeDisabled();
     await info.getByRole("checkbox").check();
     await expect(create).toBeEnabled();
+    await info.getByRole("button", { name: "Hapus berkas" }).click();
+    await expect(create).toHaveCount(0);
+    const confirm = info.getByRole("button", { name: "Hapus permanen" });
+    const typed = info.getByLabel("Ketik KRS.docx", { exact: false });
+    await expect(confirm).toBeDisabled();
+    await typed.fill("krs.docx");
+    await expect(confirm).toBeDisabled();
+    await typed.fill("KRS.docx");
+    await expect(confirm).toBeEnabled();
   }
   await capture(page, "file-actions-" + role, 390);
   await page.keyboard.press("Escape");

@@ -1,7 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Download, Eye, Link2, Copy } from "lucide-react";
+import { Download, Eye, Link2, Copy, Trash2 } from "lucide-react";
 
 type Link = { url: string; expiresAt: string };
 const previewable = /\.(pdf|jpe?g)$/i;
@@ -10,10 +10,12 @@ export function FileActions({
   id,
   name,
   admin,
+  onDeleted,
 }: {
   id: string;
   name: string;
   admin: boolean;
+  onDeleted?: () => void;
 }) {
   const t = useTranslations(),
     locale = useLocale();
@@ -22,7 +24,11 @@ export function FileActions({
     [sharing, setSharing] = useState(false),
     [agreed, setAgreed] = useState(false),
     [shared, setShared] = useState<Link | null>(null),
-    [copied, setCopied] = useState(false);
+    [copied, setCopied] = useState(false),
+    [removing, setRemoving] = useState(false),
+    [typed, setTyped] = useState("");
+  // Keep one idempotency key so a retry after a pending result resumes the same delete.
+  const deletion = useRef<string | null>(null);
   async function request(path: "link" | "share", body: object) {
     setBusy(true);
     setError("");
@@ -67,6 +73,43 @@ export function FileActions({
     const link = await request("share", {});
     if (link) setShared(link);
   }
+  async function remove() {
+    setBusy(true);
+    setError("");
+    deletion.current ??= crypto.randomUUID();
+    try {
+      const response = await fetch("/api/v1/files/" + encodeURIComponent(id), {
+        method: "DELETE",
+        body: JSON.stringify({ confirmation: typed }),
+        headers: {
+          "content-type": "application/json",
+          "idempotency-key": deletion.current,
+        },
+        cache: "no-store",
+      });
+      if (response.status === 204) {
+        onDeleted?.();
+        return;
+      }
+      if (response.status === 202) {
+        setError("deletePending");
+        return;
+      }
+      const code = (await response.json()).error?.code;
+      if (code !== "PROVIDER_UNAVAILABLE") deletion.current = null;
+      setError(
+        code === "STORAGE_DISABLED"
+          ? "deleteDisabled"
+          : code === "STATE_CONFLICT"
+            ? "deleteMismatch"
+            : "deleteFailed",
+      );
+    } catch {
+      setError("deleteFailed");
+    } finally {
+      setBusy(false);
+    }
+  }
   const time = (value: string) =>
     new Intl.DateTimeFormat(locale, { timeStyle: "short" }).format(
       new Date(value),
@@ -97,13 +140,58 @@ export function FileActions({
             type="button"
             className="action"
             disabled={busy}
-            onClick={() => setSharing(true)}
+            onClick={() => {
+              setSharing(true);
+              setRemoving(false);
+            }}
           >
             <Link2 /> {t("share")}
           </button>
         )}
+        {admin && !removing && (
+          <button
+            type="button"
+            className="action destructive"
+            disabled={busy}
+            onClick={() => {
+              setRemoving(true);
+              setSharing(false);
+            }}
+          >
+            <Trash2 /> {t("removeFile")}
+          </button>
+        )}
       </div>
       {!previewable.test(name) && <p>{t("downloadOnly")}</p>}
+      {admin && removing && (
+        <form
+          className="share"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void remove();
+          }}
+        >
+          <label htmlFor={"remove-" + id}>
+            {t("removeFileHint", { name })}
+          </label>
+          <div className="field">
+            <input
+              id={"remove-" + id}
+              autoComplete="off"
+              value={typed}
+              maxLength={128}
+              onChange={(e) => setTyped(e.target.value)}
+            />
+          </div>
+          <button
+            type="submit"
+            className="action destructive"
+            disabled={busy || typed !== name}
+          >
+            {t("removeFileConfirm")}
+          </button>
+        </form>
+      )}
       {admin && sharing && !shared && (
         <div className="share">
           <p id={"warn-" + id}>{t("shareWarning")}</p>

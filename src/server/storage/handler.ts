@@ -10,6 +10,7 @@ import { connectB2 } from "./b2";
 import { runBucket } from "./management";
 import { listEntries } from "./read";
 import { searchFiles } from "./search";
+import { bucketFor, deleter, finishFileDelete } from "./delete-file";
 
 const name = z
   .string()
@@ -36,6 +37,7 @@ const schemas = {
   delete_folder: confirmation,
   reconcile: z.strictObject({
     limit: z.number().int().min(1).max(20).default(1),
+    dryRun: z.boolean().default(false),
   }),
 };
 type Action =
@@ -129,19 +131,53 @@ export async function manage(request: Request, action: Action, id?: string) {
         .select("*")
         .eq("actor_id", actor)
         .eq("state", "pending")
-        .in("kind", ["create_bucket", "delete_bucket"])
+        .in("kind", ["create_bucket", "delete_bucket", "delete_file"])
         .order("updated_at")
         .limit(input.data.limit);
       if (!ops.data) throw Error();
-      const store = await connectB2();
+      // A dry run reports pending work without contacting the provider.
+      if (input.data.dryRun) {
+        await audit("success");
+        return ok(
+          ops.data.map((op) => ({
+            id: op.id,
+            kind: op.kind,
+            state: op.state,
+            attempts: op.attempts,
+            code: op.last_error_code,
+          })),
+        );
+      }
+      const buckets = ops.data.filter((op) => op.kind !== "delete_file");
+      const store = buckets.length ? await connectB2() : null;
       const summary = [];
       for (const op of ops.data) {
+        if (op.kind === "delete_file") {
+          if (process.env.B2_ENABLE_DELETE !== "true") continue;
+          const file = await db
+            .from("files")
+            .select("bucket_id")
+            .eq("id", op.target_id)
+            .eq("state", "deleting")
+            .maybeSingle();
+          if (file.error) throw file.error;
+          if (!file.data) continue;
+          const done = await finishFileDelete(
+            db,
+            deleter(),
+            await bucketFor(db, file.data.bucket_id),
+            actor,
+            op.id,
+          );
+          summary.push({ id: op.id, state: done ? "done" : "pending" });
+          continue;
+        }
         if (
           op.kind === "delete_bucket" &&
           process.env.B2_ENABLE_DELETE !== "true"
         )
           continue;
-        const result = await runBucket(db, store, op, rid);
+        const result = await runBucket(db, store!, op, rid);
         summary.push({ id: result.id, state: result.state });
       }
       await audit("success");

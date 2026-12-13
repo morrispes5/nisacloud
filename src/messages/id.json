@@ -120,5 +120,12 @@
   "copied": "Tautan tersalin",
   "preparing": "Menyiapkan tautan…",
   "linkDisabled": "Akses berkas belum diaktifkan di server ini.",
-  "linkFailed": "Tautan belum berhasil dibuat. Coba lagi."
+  "linkFailed": "Tautan belum berhasil dibuat. Coba lagi.",
+  "removeFile": "Hapus berkas",
+  "removeFileHint": "Ketik {name} untuk menghapus berkas ini secara permanen dari penyimpanan.",
+  "removeFileConfirm": "Hapus permanen",
+  "deletePending": "Penghapusan masih diproses. Coba lagi sebentar lagi.",
+  "deleteDisabled": "Penghapusan berkas belum diaktifkan di server ini.",
+  "deleteMismatch": "Nama berkas tidak cocok atau berkas sedang dipakai.",
+  "deleteFailed": "Berkas belum berhasil dihapus. Coba lagi."
 }

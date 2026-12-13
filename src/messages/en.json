@@ -120,5 +120,12 @@
   "copied": "Link copied",
   "preparing": "Preparing link…",
   "linkDisabled": "File access is not enabled on this server yet.",
-  "linkFailed": "The link could not be created. Try again."
+  "linkFailed": "The link could not be created. Try again.",
+  "removeFile": "Delete file",
+  "removeFileHint": "Type {name} to permanently delete this file from storage.",
+  "removeFileConfirm": "Delete permanently",
+  "deletePending": "Deletion is still in progress. Try again shortly.",
+  "deleteDisabled": "File deletion is not enabled on this server yet.",
+  "deleteMismatch": "The file name does not match or the file is in use.",
+  "deleteFailed": "The file could not be deleted. Try again."
 }
