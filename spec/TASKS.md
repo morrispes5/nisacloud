@@ -20,7 +20,7 @@
 - [x] P5-02 Delete file and temp bucket flow, protected bucket policy, reconciliation dry-run/repair. Merged in PR #3 (be5fe05), CI green on main. Live file delete and app-driven temporary bucket delete pending owner approval (see TEST_EVIDENCE).
 - [x] P5-03 Audit, stats/charts, Redis cache and rate limits. Merged in PR #5 (50f1045), CI green on main. TanStack Query and Zustand deferred, see the P5-03 log.
 - [ ] P6-01 Unit/integration/E2E tests T01–T22, security and responsive QA; record evidence.
-- [ ] P6-02 Owner approved production provisioning and deployment. Supabase Free project created by owner. Hosted migration, Redis, Vercel release and final CORS pending.
+- [ ] P6-02 Owner approved production provisioning and deployment. Hosted migrations, Redis, Production variables and final CORS are complete. First Vercel release and live smoke are pending.
 - [ ] P6-03 Live smoke from other device, provider console proof, verify free usage.
 - [ ] P7-01 Capture actual screenshots for five UAS points, complete Indonesian report and source ZIP.
 - [ ] P7-02 Verify no secrets, link and demo credentials delivered privately; Mentari submission by owner.
@@ -192,3 +192,11 @@ Next safe action: the owner approves provisioning and supplies the items in the 
 The owner approved Phase 6 on a free plan and all four B2 production feature flags. The only approved live bucket deletion is the isolated empty demo bucket. Stop if a provider asks for a payment method. [CI at `92142bb`](https://github.com/morrispes5/nisacloud/actions/runs/49123610619) passed. Laptop fast-forwarded, installed the frozen lockfile and passed all 52 local unit tests. The ignored import ran in disposable PGlite with the eight current migrations and produced five buckets, 16 folders, 15 records and 220,002 used bytes.
 
 The owner showed the new Supabase Free project in Singapore. Supabase CLI 2.119.0 has no authenticated session, and Computer Use failed to start in the Windows sandbox. The workstation holds ignored credential templates and generated demo seed credentials. The owner will supply scoped project access locally. The Vercel connector did not show a NisaCloud project in the connected scope. No live migrations, imports, CORS changes or deployment were performed. T19 remains open.
+
+### Production services configured · 2026-12-13
+
+Supabase Free in Singapore is live. CLI 2.119.0 matched and applied all eight reviewed migrations through the scoped management token. The private import ran as one atomic SQL block after verifying an empty workspace and one active Admin. The resulting counts were five required buckets, 16 folders, 15 ready files, 36 import audit events and 220,002 bytes used. Admin and Demo password login, RLS-scoped listings, search and blocked raw object-key access passed against hosted Supabase. Anonymous object metadata access was denied. Public signup and anonymous sign-in are off.
+
+Upstash Redis Free in Singapore was created and returned PONG. The Vercel Hobby project is linked to the public repository and Node.js 24.x was verified. Fourteen variables are scoped to Production only. Server credentials are sensitive variables. Supabase Site URL and the verified CORS rule on all five private B2 buckets use https://nisacloud.vercel.app. The old localhost CORS origin was removed. An authenticated read-only B2 inventory found three current objects per bucket and zero extra versions or open multipart uploads.
+
+No payment method was requested. Keep the private credentials and bindings outside Git. The next checkpoint requires a ready Production deployment and authenticated public smoke tests. T19 is still open.
